@@ -1,6 +1,6 @@
 <img src="logo.png" alt="Compañero Logo" width="700"/>
 
-[![CI](https://github.com/thomasklein/companero.js/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/thomasklein/companero.js/actions/workflows/ci.yml)
+[![CI](https://github.com/thomasklein/companero.js/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thomasklein/companero.js/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/companero)](https://www.npmjs.com/package/companero)
 
 `compañero` is a small registry for components, with lifecycles that you name yourself.
