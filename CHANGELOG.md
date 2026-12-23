@@ -1,5 +1,9 @@
 # Change Log
 
+## Unreleased
+
+- Fixed: `run()` and `unregister()` did not report unknown names that exist on every object, like `toString`.
+
 ## 0.1.1 - 2026-12-23
 
 - Fixed: `register()` and `unregister()` crashed without constructor options.

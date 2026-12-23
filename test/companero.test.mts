@@ -71,6 +71,14 @@ describe(`When initialized without LifecycleCallbacks`, () => {
     assert.equal(onerror.mock.callCount(), 1)
   })
 
+  test(`'run' called with name of a built-in object method THEN error callback called`, () => {
+    const onerror = mock.fn()
+    const instance = companero({ lifecycle: () => () => {} }, { onerror })
+
+    assert.equal(instance.run(`toString`), undefined)
+    assert.equal(onerror.mock.callCount(), 1)
+  })
+
   test(`'run' called with lifecycle THEN arguments passed to lifecycle`, () => {
     const lifecycleMethod = mock.fn()
     const instance = companero({ lifecycle: () => lifecycleMethod })
@@ -196,6 +204,12 @@ describe(`When registering components`, () => {
     const { instance } = createInstance()
 
     assert.throws(() => { instance.unregister(`other`) }, /other is not registered/)
+  })
+
+  test(`'unregister' called with name of a built-in object method EXPECT error`, () => {
+    const { instance } = createInstance()
+
+    assert.throws(() => { instance.unregister(`toString`) }, /toString is not registered/)
   })
 
   test(`'unregister' called with unknown component THEN only error callback called`, () => {
