@@ -1,7 +1,15 @@
 {
   "name": "companero",
-  "version": "0.1.2",
-  "description": "Highly flexible component registry and lifecycle launcher",
+  "version": "0.2.0",
+  "description": "Component registry and lifecycles for the page, with tools for AI agents through WebMCP",
+  "keywords": [
+    "components",
+    "lifecycle",
+    "registry",
+    "server-rendered",
+    "webmcp",
+    "ai-agents"
+  ],
   "repository": {
     "type": "git",
     "url": "git://github.com/thomasklein/companero.js.git"
@@ -15,6 +23,22 @@
   "homepage": "https://github.com/thomasklein/companero.js",
   "main": "lib/companero.js",
   "typings": "lib/companero.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/companero.d.ts",
+      "default": "./lib/companero.js"
+    },
+    "./dom": {
+      "types": "./lib/dom.d.mts",
+      "default": "./lib/dom.mjs"
+    },
+    "./webmcp": {
+      "types": "./lib/webmcp.d.mts",
+      "default": "./lib/webmcp.mjs"
+    },
+    "./lib/*": "./lib/*",
+    "./package.json": "./package.json"
+  },
   "contributors": [
     {
       "name": "Thomas Klein",
@@ -25,14 +49,14 @@
     "LICENSE",
     "README.md",
     "logo.png",
-    "lib/companero.js",
-    "lib/companero.d.ts"
+    "lib"
   ],
   "scripts": {
     "lint": "eslint . --fix",
     "sandbox": "node sandbox/serve.mts",
-    "test": "tsc && node --test --experimental-test-coverage",
-    "prepare": "husky"
+    "test": "tsc && node --test --experimental-test-coverage \"test/*.test.mts\"",
+    "prepare": "husky",
+    "test:browser": "node --test --test-timeout=60000 \"test/browser/*.test.mts\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

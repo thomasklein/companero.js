@@ -8,7 +8,8 @@ const root = fileURLToPath(new URL(`..`, import.meta.url))
 const port = Number(process.env.PORT ?? 9000)
 const contentTypes: Record<string, string> = {
   '.html': `text/html; charset=utf-8`,
-  '.js': `text/javascript; charset=utf-8`
+  '.js': `text/javascript; charset=utf-8`,
+  '.mjs': `text/javascript; charset=utf-8`
 }
 
 createServer((request, response) => {
