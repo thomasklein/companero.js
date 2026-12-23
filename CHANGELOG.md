@@ -1,5 +1,11 @@
 # Change Log
 
+## 0.2.0 - 2026-12-23
+
+- New: `companero/dom` starts and stops components with their HTML, and runs phases on them.
+- New: `companero/webmcp` offers tools to AI agents. It works with `window.toolManager` from the current WebMCP draft and with `document.modelContext` in Chrome's trial.
+- The registry in `companero` is unchanged.
+
 ## 0.1.2 - 2026-12-23
 
 - Fixed: `run()` and `unregister()` did not report unknown names that exist on every object, like `toString`.
