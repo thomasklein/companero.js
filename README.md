@@ -26,6 +26,8 @@ Or load it in the browser, where it is available as `window.companero`:
 <script src="https://cdn.jsdelivr.net/npm/companero@0.1"></script>
 ```
 
+`@0.1` stands for the newest 0.1 version, for example 0.1.2.
+
 ## Example
 
 ```js
