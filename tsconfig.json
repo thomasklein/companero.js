@@ -13,6 +13,6 @@
     "noEmit": true
   },
   // skipped by "include", because their type definitions are next to them
-  "files": ["lib/dom.mjs", "lib/webmcp.mjs"],
+  "files": ["lib/companero.js", "lib/webmcp.js"],
   "include": ["lib", "test", "sandbox/serve.mts"]
 }

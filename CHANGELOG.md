@@ -1,10 +1,14 @@
 # Change Log
 
-## 0.2.0 - 2026-12-23
+## 1.0.0 - 2026-12-23
 
-- New: `companero/dom` starts and stops components with their HTML, and runs phases on them.
-- New: `companero/webmcp` offers tools to AI agents. It works with `window.toolManager` from the current WebMCP draft and with `document.modelContext` in Chrome's trial.
-- The registry in `companero` is unchanged.
+Written from scratch and not compatible with earlier versions. The registry with its lifecycles and hooks is gone, it is still available as `companero@0.1`.
+
+- Components are functions that start and stop with their HTML.
+- Phases are moments with names of your choice, for all components at once. Components that appear later can get them as well.
+- Components can offer tools to AI agents through WebMCP. This works with `window.toolManager` from the current draft and with `document.modelContext` in Chrome's trial.
+- `companero/webmcp` contains only the WebMCP tools.
+- The package consists of ES modules only.
 
 ## 0.1.2 - 2026-12-23
 
