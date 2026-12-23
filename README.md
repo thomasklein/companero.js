@@ -1,71 +1,136 @@
 <img src="logo.png" alt="Compañero Logo" width="700"/>
 
-`compañero` is a highly flexible component registry and lifecycle launcher.
-Through hooks and shared references it is thought to lay the groundwork for component managers.
+[![CI](https://github.com/thomasklein/companero.js/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/thomasklein/companero.js/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/companero)](https://www.npmjs.com/package/companero)
+
+`compañero` is a small registry for components, with lifecycles that you name yourself.
+
+You register your components and define what should happen to them, for example `start`, `pause` or `stop`.
+`compañero` keeps track of the components, runs your lifecycles and calls hooks around them.
+It doesn't create or render anything on its own: that is up to your lifecycles.
+This makes it a base for building your own component manager.
+
+- No dependencies, less than 2 KB compressed
+- Works in browsers and in Node.js
+- Type definitions included
 
 ## Install
 
 ```
-npm install companero --save
+npm install companero
 ```
 
-## Basic example
+Or load it in the browser, where it is available as `window.companero`:
 
-Note: The example is written in Typescript for a better understanding of the library.
-The library itself is exposed as zero-dependency vanilla Javascript.
-Typescript type definitions are also part of the package.
+```html
+<script src="https://cdn.jsdelivr.net/npm/companero@0.1"></script>
+```
 
-```ts
-// older TypeScript versions need `esModuleInterop` for the default import
+## Example
+
+```js
 import companero from 'companero'
-import type { Instance, LifecycleConfig, LifecycleMethod } from 'companero'
 
-function init(config: LifecycleConfig): LifecycleMethod {
-    const { componentsRegister } = config
+const app = companero({
+  // a lifecycle is set up once and returns the function that `run` calls
+  start: ({ componentsRegister, shared }) => {
+    shared.running = []
 
-    console.log(`'init' Lifecycle initialized with ${JSON.stringify(config)}`)
-
-    return (options: any) => {
-        console.log(`'init' LifecycleMethod called with ${JSON.stringify(options)}`)
-        console.log(`var 'componentsRegister': ${JSON.stringify(componentsRegister)}`)
+    return (user) => {
+      Object.values(componentsRegister).forEach(({ ComponentConstructor, componentOptions }) => {
+        shared.running.push(new ComponentConstructor(user, componentOptions))
+      })
     }
+  },
+  stop: ({ shared }) => () => {
+    shared.running.forEach((component) => component.stop())
+    shared.running = []
+  }
+})
+
+class Greeting {
+  constructor(user, { text }) {
+    this.user = user
+    console.log(`${text}, ${user}!`)
+  }
+
+  stop() {
+    console.log(`Goodbye, ${this.user}!`)
+  }
 }
 
-const instance: Instance = companero({ init })
+app.register('greeting', Greeting, { text: 'Hello' })
 
-// =>
-// 'init' Lifecycle initialized with {"activeLifecycles":[],"componentsRegister":{},"lifecycleName":"init","shared":{}}
-
-instance.run('init', 'a param')
-
-// =>
-// 'init' LifecycleMethod called with "a param"
-// var 'componentsRegister': {}
-
-instance.register('componentA', () => {}, { an: 'option' })
-
-instance.run('init', 'another param')
-
-// =>
-// 'init' LifecycleMethod called with "another param"
-// var 'componentsRegister': {"componentA":{"componentName":"componentA","componentOptions":{"an":"option"}}}
+app.run('start', 'Ada') // Hello, Ada!
+app.run('stop') // Goodbye, Ada!
 ```
+
+With `require`, use `const companero = require('companero')`.
+TypeScript versions before 6 may need `esModuleInterop` for the default import.
+
+## API
+
+### `companero(lifecycles, options?)`
+
+Creates an instance. `lifecycles` is an object with at least one lifecycle.
+Each lifecycle is called once, right away, and returns the function that `run` calls later. It receives:
+
+| Property | Description |
+| --- | --- |
+| `componentsRegister` | All registered components by name, each with `ComponentConstructor`, `componentName` and `componentOptions` |
+| `shared` | An object shared by all lifecycles and hooks, for your own data |
+| `lifecycleName` | The name of this lifecycle |
+| `activeLifecycles` | The lifecycles that are running right now, useful if one runs another |
+
+### Instance
+
+| Method | Description |
+| --- | --- |
+| `register(name, ComponentConstructor, options?)` | Adds a component. An existing one with the same name is replaced. |
+| `unregister(name)` | Removes a component. |
+| `run(lifecycleName, ...args)` | Runs a lifecycle with the given arguments and returns its result. |
+
+### Options
+
+All options are functions and optional.
+
+| Option | Called |
+| --- | --- |
+| `onbeforeregister`, `onafterregister` | Around `register` |
+| `onbeforeunregister`, `onafterunregister` | Around `unregister` |
+| `onbeforelifecycle`, `onafterlifecycle` | Around every `run` |
+| `onerror` | With a message, for example for an unknown name. Without it, an error is thrown. |
+
+Lifecycles can be asynchronous: `run` then returns their promise.
+`onafterlifecycle` and `activeLifecycles` don't wait for that promise.
 
 ## Compatibility
 
-Browser and node environment. Target code is ES5 which should support close to any browser on the market. 
-Exposed as an [UMD](https://github.com/umdjs/umd#umd-universal-module-definition) module.
+The library is plain ES5 without a build step, so it runs in practically every browser.
+It is a [UMD](https://github.com/umdjs/umd#umd-universal-module-definition) module
+and works with `import`, `require`, AMD and script tags.
 
-## Run Sandbox with a basic component loader based on DOM nodes 
+## Sandbox
 
-Full code: [`sandbox/sandbox.js`](sandbox/sandbox.js).
+The [sandbox](sandbox/sandbox.js) is a basic component loader that finds its components in the HTML of a page.
 
 ```
 npm run sandbox
 ```
 
-Then open http://localhost:9000. There is no build step: the browser loads the files as they are
-and Node.js (22.18 or newer) runs the TypeScript server directly.
+Then open http://localhost:9000.
+
+## Development
+
+You need Node.js 22.18 or newer, which runs TypeScript files directly.
+
+```
+npm install
+npm test
+npm run lint
+```
+
+`npm test` checks the types and runs the tests. `npm run lint` also fixes what it can.
 
 ## Contributors
 
