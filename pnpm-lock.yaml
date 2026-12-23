@@ -200,9 +200,6 @@ importers:
       globals:
         specifier: ^17.15.1
         version: 17.15.1
-      husky:
-        specifier: ^9.1.7
-        version: 9.1.7
       typescript:
         specifier: ~6.0.0
         version: 6.0.3
@@ -511,11 +508,6 @@ packages:
   hookified@3.3.1:
     resolution: {integrity: sha512-ORUEDMQ9CkwDKKg4hAwMiCQ4famgD9kSsVzpfsDlyviBRWJ1As3M9yaJvpIH702Ru7MJGFnOLeabeHKxwqE/5A==}
     engines: {node: '>=22.18.0'}
-
-  husky@9.1.7:
-    resolution: {integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==}
-    engines: {node: '>=18'}
-    hasBin: true
 
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
@@ -995,8 +987,6 @@ snapshots:
   hookified@1.15.1: {}
 
   hookified@3.3.1: {}
-
-  husky@9.1.7: {}
 
   ignore@5.3.2: {}
 

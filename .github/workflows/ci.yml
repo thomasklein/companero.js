@@ -65,7 +65,7 @@ jobs:
       - name: Install the packed library in an empty project
         run: |
           mkdir "$RUNNER_TEMP/app"
-          pnpm pack --config.ignore-scripts=true --pack-destination "$RUNNER_TEMP/app"
+          pnpm pack --pack-destination "$RUNNER_TEMP/app"
           cd "$RUNNER_TEMP/app"
           npm init --yes > /dev/null
           npm install --ignore-scripts ./companero-*.tgz typescript@6

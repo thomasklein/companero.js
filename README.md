@@ -254,7 +254,7 @@ pnpm test:browser
 pnpm lint
 ```
 
-`pnpm test` checks the types and runs the tests. `pnpm lint` also fixes what it can. Both also run before every commit.
+`pnpm test` checks the types and runs the tests. `pnpm lint` also fixes what it can. GitHub runs all checks on every pull request.
 
 `pnpm test:browser` needs Chrome and also tests WebMCP. Set `CHROME_PATH` to use another version of Chrome.
 
