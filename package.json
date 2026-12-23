@@ -1,12 +1,12 @@
 {
   "name": "companero",
-  "version": "0.2.0",
-  "description": "Component registry and lifecycles for the page, with tools for AI agents through WebMCP",
+  "version": "1.0.0",
+  "description": "Components for server-rendered pages, with tools for AI agents through WebMCP",
   "keywords": [
     "components",
     "lifecycle",
-    "registry",
     "server-rendered",
+    "vanilla-js",
     "webmcp",
     "ai-agents"
   ],
@@ -21,23 +21,11 @@
     "url": "https://github.com/thomasklein/companero.js/issues"
   },
   "homepage": "https://github.com/thomasklein/companero.js",
-  "main": "lib/companero.js",
-  "typings": "lib/companero.d.ts",
+  "type": "module",
+  "types": "./lib/companero.d.ts",
   "exports": {
-    ".": {
-      "types": "./lib/companero.d.ts",
-      "default": "./lib/companero.js"
-    },
-    "./dom": {
-      "types": "./lib/dom.d.mts",
-      "default": "./lib/dom.mjs"
-    },
-    "./webmcp": {
-      "types": "./lib/webmcp.d.mts",
-      "default": "./lib/webmcp.mjs"
-    },
-    "./lib/*": "./lib/*",
-    "./package.json": "./package.json"
+    ".": "./lib/companero.js",
+    "./webmcp": "./lib/webmcp.js"
   },
   "contributors": [
     {
@@ -54,8 +42,7 @@
   "scripts": {
     "lint": "eslint . --fix",
     "sandbox": "node sandbox/serve.mts",
-    "test": "tsc && node --test --experimental-test-coverage \"test/*.test.mts\"",
-    "test:browser": "node --test --test-timeout=60000 \"test/browser/*.test.mts\""
+    "test": "tsc && node --test --test-timeout=60000 \"test/*.test.mts\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

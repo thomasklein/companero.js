@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, describe, mock, test } from 'node:test'
-import { isSupported, registerTool } from '../lib/webmcp.mjs'
-import type { Tool } from '../lib/webmcp.mjs'
+import { isSupported, registerTool, waitForTools } from '../lib/webmcp.js'
+import type { Tool } from '../lib/webmcp.js'
 
 const browser = globalThis as any
 const tool: Tool = {
@@ -25,6 +25,7 @@ describe(`Without WebMCP`, () => {
   test(`nothing is registered and nothing fails`, async () => {
     assert.equal(isSupported(), false)
     assert.equal(await registerTool(tool), false)
+    waitForTools(Promise.resolve())
   })
 })
 
@@ -59,6 +60,15 @@ describe(`With window.toolManager (current draft)`, () => {
     assert.equal(options.signal, signal)
   })
 
+  test(`agents are asked to wait for tools`, () => {
+    const promise = Promise.resolve()
+
+    browser.toolManager = { ...fakeApi(), waitForToolsUntil: mock.fn() }
+    waitForTools(promise)
+
+    assert.equal(browser.toolManager.waitForToolsUntil.mock.calls[0].arguments[0], promise)
+  })
+
   test(`it is preferred to the older version`, async () => {
     browser.toolManager = fakeApi()
     browser.document = { modelContext: fakeApi() }
@@ -76,6 +86,7 @@ describe(`With document.modelContext (Chrome's trial)`, () => {
     browser.document = { modelContext: fakeApi() }
 
     assert.equal(isSupported(), true)
+    waitForTools(Promise.resolve())
     assert.equal(await registerTool(tool, { signal }), true)
 
     const [{ execute, ...definition }, options] = browser.document.modelContext.registerTool.mock.calls[0].arguments

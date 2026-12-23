@@ -1,65 +1,41 @@
-// `export =` matches the UMD module, which exports the function itself
-export = companero;
+import type { Tool } from './webmcp.js'
 
-declare function companero(
-  lifecycles: { [lifecycleName: string]: companero.Lifecycle },
-  options?: companero.ConstructorOptions
-): companero.Instance;
-
-declare namespace companero {
-  type LifecycleCallback = (...args: any[]) => void;
-
-  // "on<before|after>[lifecycleCallbackName]"
-  // e.g. "onbeforeregister", "onafterregister"
-  interface LifecycleCallbacks { [lifecycleCallbackName: string] : LifecycleCallback }
-
-  type Component = object;
-
-  type ComponentConstructorFunction = (...args: any[]) => void;
-
-  type ComponentConstructorClass = { new (...args: any[]): any };
-
-  type ComponentConstructor = ComponentConstructorClass | ComponentConstructorFunction
-
-  interface ComponentRegisterEntry {
-    ComponentConstructor: ComponentConstructor;
-    componentName: string;
-    componentOptions?: any;
-  }
-
-  interface ComponentsRegister { [componentName: string] : ComponentRegisterEntry }
-
-  type LifecycleName = string;
-
-  type ComponentCallback = (...args: any[]) => void;
-
-  interface Instance {
-    register(componentName: string, componentConstructor: ComponentConstructor, componentOptions?: any): void;
-    run(lifecycleName: string, ...lifecycleParams: any[]): any;
-    unregister(componentName: string): void;
-  }
-
-  interface ConstructorOptions {
-    // if not passed occuring errors will be thrown
-    onerror?(message: string): void;
-    onbeforelifecycle?: LifecycleCallback;
-    onafterlifecycle?: LifecycleCallback;
-    onbeforeregister?(...args: any[]): void;
-    onafterregister?(...args: any[]): void;
-    onbeforeunregister?(...args: any[]): void;
-    onafterunregister?(...args: any[]): void;
-  }
-
-  interface LifecycleConfig {
-    activeLifecycles: object;
-    componentsRegister: ComponentsRegister;
-    lifecycleName: LifecycleName;
-    onafter?: LifecycleCallback;
-    onbefore?: LifecycleCallback;
-    shared: object;
-  }
-
-  type LifecycleMethod = (...args: any[]) => void;
-
-  type Lifecycle = (config: LifecycleConfig) => LifecycleMethod
+export interface Context<Params = any> {
+  el: HTMLElement
+  /** The JSON in the attribute `data-params-<name>`, or an empty object. */
+  params: Params
+  /** Aborted as soon as the component leaves the page. */
+  signal: AbortSignal
+  /** Offers a tool to AI agents for as long as the component is on the page. */
+  registerTool(tool: Tool): Promise<boolean>
 }
+
+export interface Phases {
+  /** Runs after the component has left the page. */
+  unmount?(): unknown
+  [phase: string]: ((detail?: any) => unknown) | undefined
+}
+
+/** Runs when an element with the component appears, and returns the phases it wants to react to. */
+export type Component<Params = any> = (context: Context<Params>) => Phases | void | Promise<Phases | void>
+
+export interface Companero {
+  /** Defines a component for all elements with its name in `data-components`. */
+  component<Params = any>(name: string, component: Component<Params>): void
+  /**
+   * Runs a phase in all components that have it.
+   * With `keep`, components that appear later get it as well.
+   */
+  run(phase: string, detail?: any, options?: { keep?: boolean }): Promise<void>
+  /** Components that appear from now on don't get this phase anymore. */
+  forget(phase: string): void
+  /** Starts all components in the page or in one element, and follows every change from then on. */
+  start(element?: Element): void
+  /** Stops all components. */
+  stop(): void
+}
+
+export function createCompanero(options?: {
+  /** Gets all errors from components. By default, they are reported like uncaught errors. */
+  onerror?: (error: unknown) => void
+}): Companero

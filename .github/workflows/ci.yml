@@ -24,22 +24,6 @@ jobs:
       - run: pnpm exec tsc
 
   test:
-    name: Test on Node.js ${{ matrix.node }}
-    needs: check
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node: [22, 24, 26]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node }}
-      # the tests only need Node.js itself, so there is nothing to install
-      - run: node --test --experimental-test-coverage "test/*.test.mts"
-
-  browser:
     name: Test in Chrome
     needs: check
     runs-on: ubuntu-latest
@@ -49,11 +33,12 @@ jobs:
         with:
           node-version: 24
       - run: google-chrome --version
-      - run: node --test --test-timeout=60000 "test/browser/*.test.mts"
+      # the tests only need Chrome and Node.js itself, so there is nothing to install
+      - run: node --test --test-timeout=60000 "test/*.test.mts"
 
   package:
     name: Try the npm package
-    needs: [test, browser]
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -69,22 +54,20 @@ jobs:
           cd "$RUNNER_TEMP/app"
           npm init --yes > /dev/null
           npm install --ignore-scripts ./companero-*.tgz typescript@6
-      - name: Run the example from the README
-        run: |
-          awk '/^```js$/ { code = 1; next } /^```$/ { code = 0 } code' README.md > "$RUNNER_TEMP/app/example.mjs"
-          cd "$RUNNER_TEMP/app"
-          node example.mjs | tee output.txt
-          printf 'Hello, Ada!\nGoodbye, Ada!\n' | diff - output.txt
-      - name: Load it with require and check the types
+      - name: Import it and check the types
         run: |
           cd "$RUNNER_TEMP/app"
-          node --eval "require('companero')({ start: () => () => {} }).run('start')"
-          node --input-type=module --eval "import { isSupported } from 'companero/webmcp'; import 'companero/dom'; if (isSupported()) throw new Error('There is no WebMCP in Node.js')"
-          echo "import companero, { type Instance } from 'companero'
-          import { createCompanero } from 'companero/dom'
-          import { registerTool, type Tool } from 'companero/webmcp'
+          echo "import { createCompanero, type Component } from 'companero'
+          import { isSupported, registerTool, type Tool } from 'companero/webmcp'
           const tool: Tool = { name: 'a', description: 'b', execute: () => 1 }
-          export const app: Instance = companero({ start: () => () => {} })
+          const map: Component<{ city: string }> = ({ el, params, registerTool }) => {
+            registerTool(tool)
+
+            return { consent() { el.textContent = params.city } }
+          }
           export const added: Promise<boolean> = registerTool(tool)
-          createCompanero().component('c', { mount: ({ el, registerTool }) => { el.hidden = true; registerTool(tool) } })" > types.mts
-          npx tsc --noEmit --strict --module nodenext types.mts
+          export const start = () => { createCompanero().component('map', map) }
+          if (isSupported()) throw new Error('There is no WebMCP in Node.js')" > app.mts
+          node app.mts
+          npx tsc --noEmit --strict --module nodenext app.mts
+          npx tsc --noEmit --strict --module esnext --moduleResolution bundler app.mts

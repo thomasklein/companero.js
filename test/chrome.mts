@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Readable } from 'node:stream'
 
-const root = join(import.meta.dirname, `../..`)
+const root = join(import.meta.dirname, `..`)
 const chromePath = process.env.CHROME_PATH ?? [
   `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`,
   `/usr/bin/google-chrome`,

@@ -23,6 +23,9 @@ export interface Tool {
 /** Whether this browser offers WebMCP, in the current or the older version. */
 export function isSupported(): boolean
 
+/** Asks AI agents to wait for the promise before they look at the tools. Does nothing in the older version. */
+export function waitForTools(promise: Promise<unknown>): void
+
 /**
  * Offers a tool to AI agents until the signal is aborted.
  * Resolves to `false` if the browser doesn't support WebMCP or the signal is already aborted.
