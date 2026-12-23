@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+ 
 
 const defaults = {
   background: `#fff`,

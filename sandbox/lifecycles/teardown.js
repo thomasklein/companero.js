@@ -23,7 +23,9 @@ function _teardownComponent({
   }
 
   resolve(componentName)
-  done && done(doneParams)
+  if (done) {
+    done(doneParams)
+  }
 }
 
 /**

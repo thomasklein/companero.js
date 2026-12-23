@@ -21,7 +21,9 @@ function _initComponent(
   shared[propertyBusCompontentInstances][componentName].push({ $node, instance })
 
   resolve(componentName)
-  done && done(Object.assign({ instance }, doneParams))
+  if (done) {
+    done(Object.assign({ instance }, doneParams))
+  }
 }
 
 /**

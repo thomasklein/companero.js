@@ -16,8 +16,9 @@ The library itself is exposed as zero-dependency vanilla Javascript.
 Typescript type definitions are also part of the package.
 
 ```ts
-// the default import requires `esModuleInterop` in your tsconfig.json
-import companero, { Instance, LifecycleConfig, LifecycleMethod } from 'companero'
+// older TypeScript versions need `esModuleInterop` for the default import
+import companero from 'companero'
+import type { Instance, LifecycleConfig, LifecycleMethod } from 'companero'
 
 function init(config: LifecycleConfig): LifecycleMethod {
     const { componentsRegister } = config
@@ -63,7 +64,8 @@ Full code: [`sandbox/sandbox.js`](sandbox/sandbox.js).
 npm run sandbox
 ```
 
-Then open http://localhost:9000. There is no build step, the browser loads the files as they are.
+Then open http://localhost:9000. There is no build step: the browser loads the files as they are
+and Node.js (22.18 or newer) runs the TypeScript server directly.
 
 ## Contributors
 
