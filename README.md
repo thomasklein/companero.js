@@ -115,22 +115,23 @@ and works with `import`, `require`, AMD and script tags.
 The [sandbox](sandbox/sandbox.js) is a basic component loader that finds its components in the HTML of a page.
 
 ```
-npm run sandbox
+pnpm sandbox
 ```
 
 Then open http://localhost:9000.
 
 ## Development
 
-You need Node.js 22.18 or newer, which runs TypeScript files directly.
+You need [pnpm](https://pnpm.io) and Node.js 22.18 or newer, which runs TypeScript files directly.
 
 ```
-npm install
-npm test
-npm run lint
+pnpm install
+pnpm test
+pnpm lint
 ```
 
-`npm test` checks the types and runs the tests. `npm run lint` also fixes what it can.
+`pnpm test` checks the types and runs the tests. `pnpm lint` also fixes what it can.
+Both also run before every commit.
 
 ## Contributors
 

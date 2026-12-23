@@ -14,13 +14,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npx eslint .
-      - run: npx tsc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec eslint .
+      - run: pnpm exec tsc
 
   test:
     name: Test on Node.js ${{ matrix.node }}
@@ -44,13 +45,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      # installed with npm, like most users do
       - name: Install the packed library in an empty project
         run: |
           mkdir "$RUNNER_TEMP/app"
-          npm pack --pack-destination "$RUNNER_TEMP/app"
+          pnpm pack --config.ignore-scripts=true --pack-destination "$RUNNER_TEMP/app"
           cd "$RUNNER_TEMP/app"
           npm init --yes > /dev/null
           npm install --ignore-scripts ./companero-*.tgz typescript@6
