@@ -29,13 +29,15 @@ export default defineConfig(
   },
   {
     extends: [tseslint.configs.recommended],
-    files: [`*.mjs`, `sandbox/**/*.{js,mts}`, `test/**/*.mts`],
+    files: [`*.mjs`, `lib/**/*.mjs`, `sandbox/**/*.{js,mts}`, `test/**/*.mts`],
     rules: {
       '@stylistic/indent': [`error`, 2],
       '@stylistic/quotes': [`error`, `backtick`],
       '@stylistic/semi': [`error`, `never`]
     }
   },
-  { files: [`sandbox/**/*.js`], languageOptions: { globals: globals.browser } },
+  // tests look into the browser and into stand-ins for it
+  { files: [`test/**/*.mts`], rules: { '@typescript-eslint/no-explicit-any': `off` } },
+  { files: [`lib/**/*.mjs`, `sandbox/**/*.js`], languageOptions: { globals: globals.browser } },
   { files: [`{sandbox,test}/**/*.mts`], languageOptions: { globals: globals.node } }
 )

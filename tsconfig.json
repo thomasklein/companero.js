@@ -9,7 +9,10 @@
     "checkJs": true,
     "isolatedModules": true,
     "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
+  // skipped by "include", because their type definitions are next to them
+  "files": ["lib/dom.mjs", "lib/webmcp.mjs"],
   "include": ["lib", "test", "sandbox/serve.mts"]
 }

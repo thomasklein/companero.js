@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict'
+import { afterEach, describe, mock, test } from 'node:test'
+import { isSupported, registerTool } from '../lib/webmcp.mjs'
+import type { Tool } from '../lib/webmcp.mjs'
+
+const browser = globalThis as any
+const tool: Tool = {
+  name: `search`,
+  title: `Search`,
+  description: `Searches the page.`,
+  inputSchema: { type: `object`, properties: { text: { type: `string` } } },
+  annotations: { effectHint: `none`, outputTrustHint: `untrusted` },
+  execute: ({ text }) => `found ${text}`
+}
+
+// stands in for the browser and keeps what was registered
+const fakeApi = () => ({ registerTool: mock.fn<(...args: any[]) => Promise<void>>(async () => {}) })
+
+afterEach(() => {
+  delete browser.document
+  delete browser.toolManager
+})
+
+describe(`Without WebMCP`, () => {
+  test(`nothing is registered and nothing fails`, async () => {
+    assert.equal(isSupported(), false)
+    assert.equal(await registerTool(tool), false)
+  })
+})
+
+describe(`With window.toolManager (current draft)`, () => {
+  test(`tool is described in naturalLanguageProperties`, async () => {
+    browser.toolManager = fakeApi()
+
+    assert.equal(isSupported(), true)
+    assert.equal(await registerTool(tool), true)
+
+    const [{ name, naturalLanguageProperties }] = browser.toolManager.registerTool.mock.calls[0].arguments
+
+    assert.equal(name, `search`)
+    assert.deepEqual(naturalLanguageProperties, {
+      annotations: { effectHint: `none`, outputTrustHint: `untrusted` },
+      description: `Searches the page.`,
+      inputSchema: tool.inputSchema,
+      outputSchema: {},
+      title: `Search`
+    })
+  })
+
+  test(`signal is passed in both places where browsers may expect it`, async () => {
+    const { signal } = new AbortController()
+
+    browser.toolManager = fakeApi()
+    await registerTool(tool, { signal })
+
+    const [definition, options] = browser.toolManager.registerTool.mock.calls[0].arguments
+
+    assert.equal(definition.signal, signal)
+    assert.equal(options.signal, signal)
+  })
+
+  test(`it is preferred to the older version`, async () => {
+    browser.toolManager = fakeApi()
+    browser.document = { modelContext: fakeApi() }
+    await registerTool(tool)
+
+    assert.equal(browser.toolManager.registerTool.mock.callCount(), 1)
+    assert.equal(browser.document.modelContext.registerTool.mock.callCount(), 0)
+  })
+})
+
+describe(`With document.modelContext (Chrome's trial)`, () => {
+  test(`tool is translated to the older version`, async () => {
+    const { signal } = new AbortController()
+
+    browser.document = { modelContext: fakeApi() }
+
+    assert.equal(isSupported(), true)
+    assert.equal(await registerTool(tool, { signal }), true)
+
+    const [{ execute, ...definition }, options] = browser.document.modelContext.registerTool.mock.calls[0].arguments
+
+    assert.deepEqual(definition, {
+      annotations: { consequentialHint: false, readOnlyHint: true, untrustedContentHint: true },
+      description: `Searches the page.`,
+      inputSchema: tool.inputSchema,
+      name: `search`,
+      outputSchema: undefined,
+      title: `Search`
+    })
+    assert.equal(options.signal, signal)
+    assert.equal(await execute({ text: `x` }), `found x`)
+  })
+})
+
+describe(`In both versions`, () => {
+  const install = {
+    'document.modelContext': (api: unknown) => { browser.document = { modelContext: api } },
+    'window.toolManager': (api: unknown) => { browser.toolManager = api }
+  }
+
+  Object.entries(install).forEach(([version, installApi]) => {
+    test(`${version}: a tool without a result returns null`, async () => {
+      const api = fakeApi()
+
+      installApi(api)
+      await registerTool({ name: `quiet`, description: `Returns nothing.`, execute() {} })
+
+      assert.equal(await api.registerTool.mock.calls[0].arguments[0].execute({}), null)
+    })
+
+    test(`${version}: a rejected tool is named in the error`, async () => {
+      const cause = new Error(`Duplicate tool name`)
+
+      installApi({ registerTool: () => Promise.reject(cause) })
+
+      await assert.rejects(registerTool(tool), { cause, message: `Tool 'search' could not be registered: Duplicate tool name` })
+    })
+
+    test(`${version}: an aborted signal is not an error`, async () => {
+      const api = fakeApi()
+      const controller = new AbortController()
+
+      installApi(api)
+      controller.abort()
+
+      assert.equal(await registerTool(tool, controller), false)
+      assert.equal(api.registerTool.mock.callCount(), 0)
+    })
+
+    test(`${version}: aborting while the tool is being registered is not an error`, async () => {
+      const controller = new AbortController()
+
+      installApi({
+        registerTool: () => {
+          controller.abort()
+
+          return Promise.reject(controller.signal.reason)
+        }
+      })
+
+      assert.equal(await registerTool(tool, controller), false)
+    })
+  })
+})

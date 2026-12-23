@@ -37,11 +37,23 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       # the tests only need Node.js itself, so there is nothing to install
-      - run: node --test --experimental-test-coverage
+      - run: node --test --experimental-test-coverage "test/*.test.mts"
+
+  browser:
+    name: Test in Chrome
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: google-chrome --version
+      - run: node --test --test-timeout=60000 "test/browser/*.test.mts"
 
   package:
     name: Try the npm package
-    needs: test
+    needs: [test, browser]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -67,6 +79,12 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/app"
           node --eval "require('companero')({ start: () => () => {} }).run('start')"
+          node --input-type=module --eval "import { isSupported } from 'companero/webmcp'; import 'companero/dom'; if (isSupported()) throw new Error('There is no WebMCP in Node.js')"
           echo "import companero, { type Instance } from 'companero'
-          export const app: Instance = companero({ start: () => () => {} })" > types.mts
+          import { createCompanero } from 'companero/dom'
+          import { registerTool, type Tool } from 'companero/webmcp'
+          const tool: Tool = { name: 'a', description: 'b', execute: () => 1 }
+          export const app: Instance = companero({ start: () => () => {} })
+          export const added: Promise<boolean> = registerTool(tool)
+          createCompanero().component('c', { mount: ({ el, registerTool }) => { el.hidden = true; registerTool(tool) } })" > types.mts
           npx tsc --noEmit --strict --module nodenext types.mts
