@@ -1,10 +1,9 @@
-import * as lib from '../../lib/companero'
-import { runlifecycle, getcomponentparams } from './utils'
+import { runlifecycle, getcomponentparams } from './utils.js'
 import {
   attributeComponentParam,
   attributeComponentNames,
   propertyBusCompontentInstances
-} from './config'
+} from './config.js'
 
 function _initComponent(
   {
@@ -25,7 +24,11 @@ function _initComponent(
   done && done(Object.assign({ instance }, doneParams))
 }
 
-export default function lifecycleInit(config: lib.LifecycleConfig): lib.LifecycleMethod {
+/**
+ * @param {import('../../lib/companero').LifecycleConfig} config
+ * @returns {import('../../lib/companero').LifecycleMethod}
+ */
+export default function lifecycleInit(config) {
   const { shared, componentsRegister } = config
   
   shared[propertyBusCompontentInstances] = {}
@@ -33,7 +36,7 @@ export default function lifecycleInit(config: lib.LifecycleConfig): lib.Lifecycl
   return ({
     asyncronous,
     context,
-    onerror = (error: string) => { throw new Error(error) }
+    onerror = (error) => { throw new Error(error) }
   }) => runlifecycle({
     asyncronous,
     attributeComponentNames,

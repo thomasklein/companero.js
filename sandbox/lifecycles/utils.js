@@ -55,7 +55,7 @@ export function runlifecycle(
     context, lifecycleName, lifecycleCallback, onerror, shared
   }
 ) {
-  console.log(`var 'componentsRegister': ${JSON.stringify(componentsRegister)}`); 
+  console.log(`var 'componentsRegister': ${JSON.stringify(componentsRegister)}`) 
   const componentsPromises = []
   const componentSelector = `[${attributeComponentNames}]`
 

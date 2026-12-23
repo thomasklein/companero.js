@@ -1,9 +1,8 @@
-import * as lib from '../../lib/companero'
-import { runlifecycle } from './utils'
+import { runlifecycle } from './utils.js'
 import {
   attributeComponentNames,
   propertyBusCompontentInstances
-} from './config'
+} from './config.js'
 
 function _teardownComponent({
   $node, done, doneParams,
@@ -27,7 +26,11 @@ function _teardownComponent({
   done && done(doneParams)
 }
 
-export default function lifecycleTeardown(config: lib.LifecycleConfig): lib.LifecycleMethod {
+/**
+ * @param {import('../../lib/companero').LifecycleConfig} config
+ * @returns {import('../../lib/companero').LifecycleMethod}
+ */
+export default function lifecycleTeardown(config) {
   const { shared, componentsRegister } = config
 
   /**

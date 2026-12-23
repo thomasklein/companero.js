@@ -57,11 +57,13 @@ Exposed as an [UMD](https://github.com/umdjs/umd#umd-universal-module-definition
 
 ## Run Sandbox with a basic component loader based on DOM nodes 
 
-Full code: [`sandbox/sandbox.ts`](sandbox/sandbox.ts).
+Full code: [`sandbox/sandbox.js`](sandbox/sandbox.js).
 
 ```
 npm run sandbox
 ```
+
+Then open http://localhost:9000. There is no build step, the browser loads the files as they are.
 
 ## Contributors
 
