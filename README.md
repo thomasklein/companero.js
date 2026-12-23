@@ -16,40 +16,38 @@ The library itself is exposed as zero-dependency vanilla Javascript.
 Typescript type definitions are also part of the package.
 
 ```ts
-import lib from 'companero'
+// the default import requires `esModuleInterop` in your tsconfig.json
+import companero, { Instance, LifecycleConfig, LifecycleMethod } from 'companero'
 
-function init(config: lib.LifecycleConfig):lib.LifecycleMethod { 
-    let { componentsRegister } = config
+function init(config: LifecycleConfig): LifecycleMethod {
+    const { componentsRegister } = config
 
-    console.log(`'init' Lifecycle initialized with ${JSON.stringify(config)}`);
-    return (options:any) => { 
-        console.log(`'init' LifecycleMethod called with ${JSON.stringify(options)}`);
-        console.log(`var 'componentsRegister': ${JSON.stringify(componentsRegister)}`);
-    } 
+    console.log(`'init' Lifecycle initialized with ${JSON.stringify(config)}`)
+
+    return (options: any) => {
+        console.log(`'init' LifecycleMethod called with ${JSON.stringify(options)}`)
+        console.log(`var 'componentsRegister': ${JSON.stringify(componentsRegister)}`)
+    }
 }
 
-const companero:lib.Instance = lib({ init }
+const instance: Instance = companero({ init })
 
 // =>
-// 'init' Lifecycle initialized with 
-// {"activeLifecycles":[],"componentsRegister":{},"lifecycleName":"init","shared":{}}
+// 'init' Lifecycle initialized with {"activeLifecycles":[],"componentsRegister":{},"lifecycleName":"init","shared":{}}
 
-companero.run('init', 'a param')
-
-// =>
-// 'init' LifecycleMethod called with '"a param"'
-// `var 'componentsRegister': {}
-
-companero.register(
-  `componentA`,
-  () => {}
-)
-
-companero.run('init')
+instance.run('init', 'a param')
 
 // =>
-// 'init' LifecycleMethod called with '"a param"'
-// var 'componentsRegister': {"componentA":{"componentName":"componentA","componentOptions":{}}}
+// 'init' LifecycleMethod called with "a param"
+// var 'componentsRegister': {}
+
+instance.register('componentA', () => {}, { an: 'option' })
+
+instance.run('init', 'another param')
+
+// =>
+// 'init' LifecycleMethod called with "another param"
+// var 'componentsRegister': {"componentA":{"componentName":"componentA","componentOptions":{"an":"option"}}}
 ```
 
 ## Compatibility

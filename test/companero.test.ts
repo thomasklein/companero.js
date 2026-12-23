@@ -138,3 +138,143 @@ describe(`When initialized with LifecycleCallbacks`, () => {
     expect(mockLifecycle).toHaveBeenCalledWith(...args)
   })
 })
+
+describe(`When registering components`, () => {
+  // exposes the shared componentsRegister, which is only handed to lifecycles and callbacks
+  const createInstance = (options?: lib.ConstructorOptions) => {
+    let componentsRegister: lib.ComponentsRegister
+    const lifecycle: lib.Lifecycle = (config) => {
+      componentsRegister = config.componentsRegister
+
+      return () => {}
+    }
+    const instance: lib.Instance = lib.default({ lifecycle }, options)
+
+    return { componentsRegister, instance }
+  }
+  const ComponentConstructor = () => {}
+
+  test(`'register' called without ConstructorOptions THEN component registered`, () => {
+    const { componentsRegister, instance } = createInstance()
+
+    instance.register(`componentA`, ComponentConstructor, { a: 1 })
+
+    expect(componentsRegister).toEqual({
+      componentA: {
+        ComponentConstructor,
+        componentName: `componentA`,
+        componentOptions: { a: 1 }
+      }
+    })
+  })
+
+  test(`'register' called without componentOptions THEN component registered`, () => {
+    const { componentsRegister, instance } = createInstance()
+
+    instance.register(`componentA`, ComponentConstructor)
+
+    expect(componentsRegister.componentA.ComponentConstructor).toBe(ComponentConstructor)
+    expect(componentsRegister.componentA.componentOptions).toBeUndefined()
+  })
+
+  test(`'register' called THEN callbacks called before and after registration`, () => {
+    const calls = []
+    const { instance } = createInstance({
+      onafterregister: (params) => { calls.push([`after`, params.componentName, Object.keys(params.componentsRegister)]) },
+      onbeforeregister: (params) => { calls.push([`before`, params.componentName, Object.keys(params.componentsRegister)]) }
+    })
+
+    instance.register(`componentA`, ComponentConstructor)
+
+    expect(calls).toEqual([
+      [`before`, `componentA`, []],
+      [`after`, `componentA`, [`componentA`]]
+    ])
+  })
+
+  test(`'unregister' called without ConstructorOptions THEN only that component removed`, () => {
+    const { componentsRegister, instance } = createInstance()
+
+    instance.register(`componentA`, ComponentConstructor)
+    instance.register(`componentB`, ComponentConstructor)
+    instance.unregister(`componentA`)
+
+    expect(Object.keys(componentsRegister)).toEqual([`componentB`])
+  })
+
+  test(`'unregister' called THEN callbacks called before and after removal`, () => {
+    const calls = []
+    const { instance } = createInstance({
+      onafterunregister: (params) => { calls.push([`after`, params.componentName, Object.keys(params.componentsRegister)]) },
+      onbeforeunregister: (params) => { calls.push([`before`, params.componentName, Object.keys(params.componentsRegister)]) }
+    })
+
+    instance.register(`componentA`, ComponentConstructor)
+    instance.unregister(`componentA`)
+
+    expect(calls).toEqual([
+      [`before`, `componentA`, [`componentA`]],
+      [`after`, `componentA`, []]
+    ])
+  })
+
+  test(`'unregister' called with unknown component EXPECT error`, () => {
+    const { instance } = createInstance()
+
+    expect(() => { instance.unregister(`other`) }).toThrowError(/other is not registered/)
+  })
+
+  test(`'unregister' called with unknown component THEN only error callback called`, () => {
+    const onerror = jest.fn()
+    const onbeforeunregister = jest.fn()
+    const onafterunregister = jest.fn()
+    const { instance } = createInstance({ onafterunregister, onbeforeunregister, onerror })
+
+    instance.unregister(`other`)
+
+    expect(onerror).toHaveBeenCalledTimes(1)
+    expect(onbeforeunregister).not.toHaveBeenCalled()
+    expect(onafterunregister).not.toHaveBeenCalled()
+  })
+})
+
+describe(`When tracking activeLifecycles`, () => {
+  const createInstance = (lifecycleMethod: lib.LifecycleMethod, options?: lib.ConstructorOptions) => {
+    let activeLifecycles: object
+    const lifecycle: lib.Lifecycle = (config) => {
+      activeLifecycles = config.activeLifecycles
+
+      return (...args) => lifecycleMethod(activeLifecycles, ...args)
+    }
+    const instance: lib.Instance = lib.default({ lifecycle }, options)
+
+    return { activeLifecycles, instance }
+  }
+
+  test(`lifecycle is active only while it runs`, () => {
+    let whileRunning: object
+    const { activeLifecycles, instance } = createInstance((active) => { whileRunning = [...active] })
+
+    instance.run(`lifecycle`, 1)
+
+    expect(whileRunning).toEqual([{ lifecycleMethodArguments: [1], lifecycleName: `lifecycle` }])
+    expect(activeLifecycles).toEqual([])
+  })
+
+  test(`lifecycle throws THEN error passed on and lifecycle no longer active`, () => {
+    const { activeLifecycles, instance } = createInstance(() => { throw new Error(`failed`) })
+
+    expect(() => { instance.run(`lifecycle`) }).toThrowError(/failed/)
+    expect(activeLifecycles).toEqual([])
+  })
+
+  test(`lifecycle callback throws THEN error passed on and lifecycle no longer active`, () => {
+    const { activeLifecycles, instance } = createInstance(
+      () => {},
+      { onbeforelifecycle: () => { throw new Error(`callback failed`) } }
+    )
+
+    expect(() => { instance.run(`lifecycle`) }).toThrowError(/callback failed/)
+    expect(activeLifecycles).toEqual([])
+  })
+})

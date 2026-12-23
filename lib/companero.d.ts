@@ -27,7 +27,7 @@ export type LifecycleName = string;
 export type ComponentCallback = (...args: any[]) => void;
 
 export interface Instance {
-  register(componentName: string, componentConstructor: ComponentConstructor, componentOptions: any): void;
+  register(componentName: string, componentConstructor: ComponentConstructor, componentOptions?: any): void;
   run(lifecycleName: string, ...lifecycleParams: any[]): any;
   unregister(componentName: string): void;
 }
