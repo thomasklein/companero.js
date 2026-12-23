@@ -1,8 +1,9 @@
 # Change Log
 
-## Unreleased
+## 0.1.2 - 2026-12-23
 
 - Fixed: `run()` and `unregister()` did not report unknown names that exist on every object, like `toString`.
+- README: new example and API reference.
 
 ## 0.1.1 - 2026-12-23
 

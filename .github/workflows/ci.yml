@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx eslint .
+      - run: npx tsc
+
+  test:
+    name: Test on Node.js ${{ matrix.node }}
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      # the tests only need Node.js itself, so there is nothing to install
+      - run: node --test --experimental-test-coverage
+
+  package:
+    name: Try the npm package
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install the packed library in an empty project
+        run: |
+          mkdir "$RUNNER_TEMP/app"
+          npm pack --pack-destination "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP/app"
+          npm init --yes > /dev/null
+          npm install --ignore-scripts ./companero-*.tgz typescript@6
+      - name: Run the example from the README
+        run: |
+          awk '/^```js$/ { code = 1; next } /^```$/ { code = 0 } code' README.md > "$RUNNER_TEMP/app/example.mjs"
+          cd "$RUNNER_TEMP/app"
+          node example.mjs | tee output.txt
+          printf 'Hello, Ada!\nGoodbye, Ada!\n' | diff - output.txt
+      - name: Load it with require and check the types
+        run: |
+          cd "$RUNNER_TEMP/app"
+          node --eval "require('companero')({ start: () => () => {} }).run('start')"
+          echo "import companero, { type Instance } from 'companero'
+          export const app: Instance = companero({ start: () => () => {} })" > types.mts
+          npx tsc --noEmit --strict --module nodenext types.mts
