@@ -32,17 +32,18 @@
     "lint": "eslint . --fix",
     "sandbox": "node sandbox/serve.mts",
     "test": "tsc && node --test --experimental-test-coverage",
-    "precommit": "npm run lint && npm run test"
+    "prepare": "husky"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@stylistic/eslint-plugin": "^6.1.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@types/node": "^24.0.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
-    "husky": "^2.4.0",
+    "husky": "^9.1.7",
     "typescript": "~6.0.0",
     "typescript-eslint": "^8.77.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "packageManager": "pnpm@12.29.0"
 }
