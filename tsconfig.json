@@ -1,17 +1,15 @@
 {
   "compilerOptions": {
-    "module": "commonjs",
-    "target": "es2015",
-    "lib": ["dom", "dom.iterable", "es6"],
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true,
     "allowJs": true,
     "checkJs": true,
-    "esModuleInterop": true,
-    "noImplicitAny": false,
-    "noImplicitThis": true,
-    "noEmit": false,
-    "pretty": true,
-    "strictNullChecks": false,
-    "strictFunctionTypes": true
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "noEmit": true
   },
-  "types": []
+  "include": ["lib", "test", "sandbox/serve.mts"]
 }

@@ -1,7 +1,6 @@
-import lib from '../lib/companero'
-import init from './lifecycles/init'
-import teardown from './lifecycles/teardown'
-import Logger from './logger'
+import init from './lifecycles/init.js'
+import teardown from './lifecycles/teardown.js'
+import Logger from './logger.js'
 
 const logger = Logger(document.querySelector(`.log`))
 const { log, logHeadline } = logger
@@ -36,7 +35,8 @@ const logComponentInfo = (config) => {
   })
 }
 
-const companero = lib({ init, teardown }, {
+// the library is loaded through a script tag in index.html
+const companero = window.companero({ init, teardown }, {
   onerror: () => {},
   onbeforelifecycle:  (params) => { logCallbackParams(`onbeforelifecycle`, params) },
   onafterlifecycle:   (params) => { logCallbackParams(`onafterlifecycle`, params) },
@@ -45,8 +45,6 @@ const companero = lib({ init, teardown }, {
 })
 
 class ComponentClassFactory {
-  componentName: String; 
-
   constructor(instanceConfig) {
     logComponentInfo(instanceConfig)
     this.componentName = instanceConfig.componentName
@@ -77,7 +75,6 @@ function ComponentFunctionFactory(instanceConfig) {
 
 companero.register(
   `componentA`,
-  // @ts-ignore
   ComponentClassFactory,
   {
     onafterinit: (params) => { logCallbackParams(`onafterinit`, params) },
@@ -103,27 +100,8 @@ companero.register(
   }
 )
 
-function addEventListeners(): void {
-  document.querySelector(`.tooglevariablesoutput`).addEventListener(`click`, () => {
-    document.querySelectorAll(`summary`).forEach(($node) => {
-      $node.click()
-    })
-  })
-
-  const $runOptionsContainer = document.querySelector(`.runoptions`)
-
-  $runOptionsContainer.addEventListener(`click`, (evt) => {
-    const $asynchronousEl = <HTMLInputElement> $runOptionsContainer.querySelector('[name=asynchronous]')
-    const asyncronous = $asynchronousEl.checked
-
-    runWithFormOptions({
-      asyncronous
-    })
-  })
-}
-
 function runWithFormOptions({ asyncronous }) {
-  document.querySelector('.log').innerHTML = ''
+  document.querySelector(`.log`).innerHTML = ``
 
   const startTimeMs = Date.now()
 
@@ -167,6 +145,25 @@ function runWithFormOptions({ asyncronous }) {
         message: `Total processing time: ${Date.now() - startTimeMs}ms`,
         variable: ``
       })
+    })
+  })
+}
+
+function addEventListeners() {
+  document.querySelector(`.tooglevariablesoutput`).addEventListener(`click`, () => {
+    document.querySelectorAll(`summary`).forEach(($node) => {
+      $node.click()
+    })
+  })
+
+  const $runOptionsContainer = document.querySelector(`.runoptions`)
+
+  $runOptionsContainer.addEventListener(`click`, () => {
+    const $asynchronousEl = $runOptionsContainer.querySelector(`[name=asynchronous]`)
+    const asyncronous = $asynchronousEl.checked
+
+    runWithFormOptions({
+      asyncronous
     })
   })
 }

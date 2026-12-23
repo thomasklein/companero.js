@@ -30,40 +30,19 @@
   ],
   "scripts": {
     "lint": "eslint . --fix",
-    "sandbox": "webpack-dev-server --mode development --progress --color",
-    "test": "jest --coverage",
+    "sandbox": "node sandbox/serve.mts",
+    "test": "tsc && node --test --experimental-test-coverage",
     "precommit": "npm run lint && npm run test"
   },
   "devDependencies": {
-    "@types/jest": "^24.0.13",
-    "@typescript-eslint/eslint-plugin": "^1.10.2",
-    "@typescript-eslint/parser": "^1.10.2",
-    "eslint": "^5.16.0",
-    "eslint-plugin-jest": "^22.6.4",
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "husky": "^2.4.0",
-    "jest": "^24.8.0",
-    "ts-jest": "^24.0.2",
-    "ts-loader": "^6.0.2",
-    "typescript": "^3.5.1",
-    "webpack": "^4.33.0",
-    "webpack-cli": "^3.3.3",
-    "webpack-dev-server": "^3.7.1"
-  },
-  "eslintConfig": {
-    "root": true
-  },
-  "jest": {
-    "bail": true,
-    "verbose": true,
-    "coverageReporters": [
-      "text"
-    ],
-    "globals": {
-      "ts-jest": {
-        "tsConfig": "tsconfig.test.json"
-      }
-    },
-    "preset": "ts-jest/presets/js-with-ts"
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.77.0"
   },
   "license": "MIT"
 }

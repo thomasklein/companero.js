@@ -1,4 +1,0 @@
-{
-  "extends": ["../.eslint-ts.json"],
-  "env": {"browser": true}
-}
