@@ -1,5 +1,10 @@
 # Change Log
 
+## 1.0.1 - 2026-12-24
+
+- Fixed: Chrome 162 ignored the hints in `annotations`, for example that a tool only reads. It has the new `window.toolManager`, but still expects the older names for hints.
+- README: how to try the tools with an agent.
+
 ## 1.0.0 - 2026-12-23
 
 Written from scratch and not compatible with earlier versions. The registry with its lifecycles and hooks is gone, it is still available as `companero@0.1`.
