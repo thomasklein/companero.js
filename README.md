@@ -12,6 +12,13 @@
 
 About 3 KB compressed, no dependencies, no build step, type definitions included.
 
+## Demo
+
+- [Course school](https://thomasklein.github.io/companero.js/sandbox/school.html): ask your AI agent to find a course and to prepare the booking.
+- [Maps and consent](https://thomasklein.github.io/companero.js/sandbox/index.html): components that react to phases.
+
+The tools only appear in browsers with [WebMCP](#webmcp-tools-for-ai-agents).
+
 ## Example
 
 ```html
@@ -246,10 +253,7 @@ Then give the agent a task on your page. If it doesn't use the tools, ask it to 
 
 ## Sandbox
 
-`pnpm sandbox` starts two demos:
-
-- http://localhost:9000 has maps that wait for consent and a list with a WebMCP tool.
-- http://localhost:9000/sandbox/school.html is a course school where agents can search and prepare a booking.
+`pnpm sandbox` starts the [demos](#demo) on your computer, at http://localhost:9000 and http://localhost:9000/sandbox/school.html.
 
 ## Development
 
