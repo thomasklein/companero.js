@@ -12,6 +12,13 @@
 
 About 3 KB compressed, no dependencies, no build step, type definitions included.
 
+## Demo
+
+- [Course school](https://thomasklein.github.io/companero.js/sandbox/school.html): ask your AI agent to find a course and to prepare the booking.
+- [Maps and consent](https://thomasklein.github.io/companero.js/sandbox/index.html): components that react to phases.
+
+The tools only appear in browsers with [WebMCP](#webmcp-tools-for-ai-agents).
+
 ## Example
 
 ```html
@@ -167,6 +174,19 @@ A tool has these properties. The names follow the current draft:
 
 Not covered: turning HTML forms into tools, sharing tools with other origins, and finding or calling tools.
 
+### Make your page work for every agent
+
+Most agents don't have WebMCP yet. Some control a browser and read headings, texts, labels and buttons, much like a screen reader.
+Others only read the HTML and don't run JavaScript. So start with a page that works without tools:
+
+- **Put the content into the HTML.** Simple agents can't see prices, dates or opening hours that only appear with JavaScript.
+- **Use real elements.** Agents recognize `<button>`, `<a href>` and fields with a `<label>`, but often not a clickable `<div>`.
+- **Write values that are clear on their own.** Some agents get a table as a plain list of texts, so `CHF 60` and `5 free` are better than `60` and `5`.
+- **Let components build on the HTML.** They can read the data from it, and hide or sort it for people.
+
+The [course school](https://thomasklein.github.io/companero.js/sandbox/school.html) works like this:
+all 40 courses are in the HTML, its script shows five at a time, and its tools search all of them.
+
 ### Help agents find your tools
 
 Many agents don't look for tools on their own. They read the page and click, as they do everywhere else.
@@ -242,14 +262,11 @@ Then give the agent a task on your page. If it doesn't use the tools, ask it to 
 - **Start with tools that only read.** An agent acts with the login of the visitor, and hints like `consequential` don't stop it.
   Let people do the last step when it comes to paying, sending or deleting.
 - **Offer one tool for a list, not one for each item.** A second tool with the same name is rejected.
-- **Keep the page usable without tools.** Most visitors and agents don't have WebMCP yet.
+- **Keep the page usable without tools.** Most visitors and agents don't have WebMCP yet, see [above](#make-your-page-work-for-every-agent).
 
 ## Sandbox
 
-`pnpm sandbox` starts two demos:
-
-- http://localhost:9000 has maps that wait for consent and a list with a WebMCP tool.
-- http://localhost:9000/sandbox/school.html is a course school where agents can search and prepare a booking.
+`pnpm sandbox` starts the [demos](#demo) on your computer, at http://localhost:9000 and http://localhost:9000/sandbox/school.html.
 
 ## Development
 

@@ -3,22 +3,77 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width">
+    <meta name="robots" content="noindex">
     <title>Lakeside course school</title>
     <link rel="icon" href="data:,">
     <style>
       :root { color-scheme: light dark; }
       body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 44rem; padding: 0 1rem; }
       button, input { font: inherit; padding: .35rem .75rem; }
+      table { border-collapse: collapse; margin: 1rem 0; width: 100%; }
+      th, td { border-bottom: 1px solid light-dark(#ddd, #444); padding: .35rem .5rem .35rem 0; text-align: left; }
       footer { color: light-dark(#666, #aaa); font-size: .8rem; margin-top: 3rem; }
     </style>
   </head>
   <body>
     <h1>Lakeside course school</h1>
+    <p>
+      This is a demo of <a href="https://github.com/thomasklein/companero.js">compañero</a>.
+      The school doesn't exist, and nothing is booked or paid.
+    </p>
 
     <section data-components="courses">
-      <form><label>Search <input type="search" name="text"></label> <button>Search</button></form>
-      <ul></ul>
-      <p>
+      <h2>Courses</h2>
+      <form hidden><label>Search <input type="search" name="text"></label> <button>Search</button></form>
+      <!-- All courses are in the HTML, so that agents without JavaScript can read them. The script shows five at a time. -->
+      <table>
+        <thead>
+          <tr><th>Number</th><th>Course</th><th>Day</th><th>Price</th><th>Places</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>C101</td><td>Pottery for beginners</td><td>Monday</td><td>CHF 60</td><td>0 free</td></tr>
+          <tr><td>C102</td><td>Italian cooking</td><td>Thursday</td><td>CHF 97</td><td>5 free</td></tr>
+          <tr><td>C103</td><td>Pottery glazing</td><td>Tuesday</td><td>CHF 134</td><td>3 free</td></tr>
+          <tr><td>C104</td><td>Night photography</td><td>Friday</td><td>CHF 81</td><td>1 free</td></tr>
+          <tr><td>C105</td><td>Bread baking</td><td>Wednesday</td><td>CHF 118</td><td>6 free</td></tr>
+          <tr><td>C106</td><td>Pottery wheel basics</td><td>Monday</td><td>CHF 65</td><td>4 free</td></tr>
+          <tr><td>C107</td><td>Watercolour</td><td>Thursday</td><td>CHF 102</td><td>2 free</td></tr>
+          <tr><td>C108</td><td>Sewing</td><td>Tuesday</td><td>CHF 139</td><td>0 free</td></tr>
+          <tr><td>C109</td><td>Pottery for beginners</td><td>Friday</td><td>CHF 86</td><td>5 free</td></tr>
+          <tr><td>C110</td><td>Italian cooking</td><td>Wednesday</td><td>CHF 123</td><td>3 free</td></tr>
+          <tr><td>C111</td><td>Pottery glazing</td><td>Monday</td><td>CHF 70</td><td>1 free</td></tr>
+          <tr><td>C112</td><td>Night photography</td><td>Thursday</td><td>CHF 107</td><td>6 free</td></tr>
+          <tr><td>C113</td><td>Bread baking</td><td>Tuesday</td><td>CHF 144</td><td>4 free</td></tr>
+          <tr><td>C114</td><td>Pottery wheel basics</td><td>Friday</td><td>CHF 91</td><td>2 free</td></tr>
+          <tr><td>C115</td><td>Watercolour</td><td>Wednesday</td><td>CHF 128</td><td>0 free</td></tr>
+          <tr><td>C116</td><td>Sewing</td><td>Monday</td><td>CHF 75</td><td>5 free</td></tr>
+          <tr><td>C117</td><td>Pottery for beginners</td><td>Thursday</td><td>CHF 112</td><td>3 free</td></tr>
+          <tr><td>C118</td><td>Italian cooking</td><td>Tuesday</td><td>CHF 149</td><td>1 free</td></tr>
+          <tr><td>C119</td><td>Pottery glazing</td><td>Friday</td><td>CHF 96</td><td>6 free</td></tr>
+          <tr><td>C120</td><td>Night photography</td><td>Wednesday</td><td>CHF 133</td><td>4 free</td></tr>
+          <tr><td>C121</td><td>Bread baking</td><td>Monday</td><td>CHF 80</td><td>2 free</td></tr>
+          <tr><td>C122</td><td>Pottery wheel basics</td><td>Thursday</td><td>CHF 117</td><td>0 free</td></tr>
+          <tr><td>C123</td><td>Watercolour</td><td>Tuesday</td><td>CHF 64</td><td>5 free</td></tr>
+          <tr><td>C124</td><td>Sewing</td><td>Friday</td><td>CHF 101</td><td>3 free</td></tr>
+          <tr><td>C125</td><td>Pottery for beginners</td><td>Wednesday</td><td>CHF 138</td><td>1 free</td></tr>
+          <tr><td>C126</td><td>Italian cooking</td><td>Monday</td><td>CHF 85</td><td>6 free</td></tr>
+          <tr><td>C127</td><td>Pottery glazing</td><td>Thursday</td><td>CHF 122</td><td>4 free</td></tr>
+          <tr><td>C128</td><td>Night photography</td><td>Tuesday</td><td>CHF 69</td><td>2 free</td></tr>
+          <tr><td>C129</td><td>Bread baking</td><td>Friday</td><td>CHF 106</td><td>0 free</td></tr>
+          <tr><td>C130</td><td>Pottery wheel basics</td><td>Wednesday</td><td>CHF 143</td><td>5 free</td></tr>
+          <tr><td>C131</td><td>Watercolour</td><td>Monday</td><td>CHF 90</td><td>3 free</td></tr>
+          <tr><td>C132</td><td>Sewing</td><td>Thursday</td><td>CHF 127</td><td>1 free</td></tr>
+          <tr><td>C133</td><td>Pottery for beginners</td><td>Tuesday</td><td>CHF 74</td><td>6 free</td></tr>
+          <tr><td>C134</td><td>Italian cooking</td><td>Friday</td><td>CHF 111</td><td>4 free</td></tr>
+          <tr><td>C135</td><td>Pottery glazing</td><td>Wednesday</td><td>CHF 148</td><td>2 free</td></tr>
+          <tr><td>C136</td><td>Night photography</td><td>Monday</td><td>CHF 95</td><td>0 free</td></tr>
+          <tr><td>C137</td><td>Bread baking</td><td>Thursday</td><td>CHF 132</td><td>5 free</td></tr>
+          <tr><td>C138</td><td>Pottery wheel basics</td><td>Tuesday</td><td>CHF 79</td><td>3 free</td></tr>
+          <tr><td>C139</td><td>Watercolour</td><td>Friday</td><td>CHF 116</td><td>1 free</td></tr>
+          <tr><td>C140</td><td>Sewing</td><td>Wednesday</td><td>CHF 63</td><td>6 free</td></tr>
+        </tbody>
+      </table>
+      <p hidden>
         <button type="button" data-step="-5">Previous</button>
         <output></output>
         <button type="button" data-step="5">Next</button>
