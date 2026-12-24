@@ -1,8 +1,8 @@
 import { createCompanero } from '../lib/companero.js'
+import { announceTools, isSupported } from '../lib/webmcp.js'
 
 const companero = createCompanero()
 const $log = document.querySelector(`.log`)
-const $tools = document.querySelector(`.tools`)
 const $courses = document.querySelector(`.courses`)
 
 function log(message) {
@@ -98,6 +98,9 @@ companero.component(`courses`, ({ el, registerTool, signal }) => {
   }
 })
 
+// agents often don't look for tools on their own, so the page tells them
+companero.component(`agent-note`, ({ el, signal }) => { announceTools(el, { signal }) })
+
 const actions = {
   addMap() {
     document.querySelector(`.maps`).insertAdjacentHTML(`beforeend`, `
@@ -120,20 +123,8 @@ const actions = {
 document.querySelector(`nav`).addEventListener(`click`, ({ target }) => { actions[target.dataset.action]?.() })
 document.addEventListener(`visibilitychange`, () => { companero.run(document.hidden ? `pause` : `resume`) })
 
-// Listing the tools is only for this page, so it handles both versions of the API itself.
-const toolSource = window.ToolSource ? new window.ToolSource(window) : document.modelContext
-
-async function showTools() {
-  const tools = toolSource.tools ?? await toolSource.getTools()
-
-  $tools.textContent = tools.map(({ name }) => name).join(`, `) || `none`
-}
-
-if (toolSource) {
-  toolSource.addEventListener(window.ToolSource ? `change` : `toolchange`, showTools)
-  showTools()
-} else {
-  $tools.textContent = `not supported by this browser`
+if (!isSupported()) {
+  log(`WebMCP is off, turn it on with chrome://flags/#enable-webmcp-testing`)
 }
 
 companero.start()

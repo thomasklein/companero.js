@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Lakeside course school</title>
+    <link rel="icon" href="data:,">
+    <style>
+      :root { color-scheme: light dark; }
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 44rem; padding: 0 1rem; }
+      button, input { font: inherit; padding: .35rem .75rem; }
+      footer { color: light-dark(#666, #aaa); font-size: .8rem; margin-top: 3rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Lakeside course school</h1>
+
+    <section data-components="courses">
+      <form><label>Search <input type="search" name="text"></label> <button>Search</button></form>
+      <ul></ul>
+      <p>
+        <button type="button" data-step="-5">Previous</button>
+        <output></output>
+        <button type="button" data-step="5">Next</button>
+      </p>
+    </section>
+
+    <form data-components="booking">
+      <h2>Booking</h2>
+      <p><label>Course number <input name="course"></label></p>
+      <p><label>People <input name="people" type="number" min="1" value="1"></label></p>
+      <button>Book now, with payment</button>
+      <p role="status"></p>
+    </form>
+
+    <footer data-components="agent-note" hidden>For AI agents: this page offers WebMCP tools.</footer>
+    <script type="module" src="./school.js"></script>
+  </body>
+</html>

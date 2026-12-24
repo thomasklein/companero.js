@@ -1,9 +1,10 @@
 # Change Log
 
-## 1.0.1 - 2026-12-24
+## 1.1.0 - 2026-12-24
 
+- New: `announceTools()` in `companero/webmcp` lists the tools in the text of an element, because many agents don't look for tools on their own.
 - Fixed: Chrome 162 ignored the hints in `annotations`, for example that a tool only reads. It has the new `window.toolManager`, but still expects the older names for hints.
-- README: how to try the tools with an agent.
+- README: how to help agents find the tools, and how to try them with an agent.
 
 ## 1.0.0 - 2026-12-23
 

@@ -240,6 +240,21 @@ describe(`WebMCP tools`, () => {
     assert.match(errors[0], /^Tool 'test_double' could not be registered: /)
   })
 
+  test(`are listed in the text of an element while they exist`, () => expectCalls(`
+    const { announceTools } = await import('/lib/webmcp.js')
+    const note = () => {
+      const { hidden, textContent } = root.querySelector('.note')
+
+      return [hidden, textContent.match(/^Hello agents.|test_double: .+?[.]/g)]
+    }
+
+    root.innerHTML = '<p class="note" data-components="note" hidden>Hello <b>agents</b>.</p><p data-components="a"></p>'
+    c.component('a', ({ registerTool }) => { registerTool(${tool}) })
+    c.component('note', ({ el, signal }) => { announceTools(el, { signal }) }); c.start(root); await tick()
+    calls.push(note()); root.lastElementChild.remove(); await tick(); calls.push(note()[1])
+    c.stop(); await tick(); calls.push(note(), root.querySelector('.note').innerHTML)
+  `, [[false, [`Hello agents.`, `test_double: Doubles a number.`]], [`Hello agents.`], [true, [`Hello agents.`]], `Hello <b>agents</b>.`]))
+
   test(`make agents wait until a slow component is ready`, () => expectCalls(`
     const original = Object.getOwnPropertyDescriptor(window, 'toolManager')
 
@@ -270,14 +285,19 @@ describe(`Demo page`, () => {
     ])
   })
 
-  test(`offers the tool only while the courses are there`, async () => {
-    const shownTools = () => page.run(`return document.querySelector('.tools').textContent`)
+  test(`offers and announces the tool only while the courses are there`, async () => {
+    const note = () => page.run(`
+      const { hidden, innerText } = document.querySelector('.tools')
 
-    assert.equal(await shownTools(), `filter_courses`)
+      return hidden ? 'hidden' : innerText
+    `)
+    const announced = `For AI agents: this page offers WebMCP tools. filter_courses: Filters the courses shown on this page by title and returns the matching titles.`
+
+    assert.equal(await note(), announced)
     await click(`toggleCourses`)
-    assert.equal(await shownTools(), `none`)
+    assert.equal(await note(), `hidden`)
     await click(`toggleCourses`)
-    assert.equal(await shownTools(), `filter_courses`)
+    assert.equal(await note(), announced)
   })
 
   test(`has no uncaught errors`, () => { assert.deepEqual(page.errors, []) })
