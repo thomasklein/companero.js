@@ -31,3 +31,10 @@ export function waitForTools(promise: Promise<unknown>): void
  * Resolves to `false` if the browser doesn't support WebMCP or the signal is already aborted.
  */
 export function registerTool(tool: Tool, options?: { signal?: AbortSignal }): Promise<boolean>
+
+/**
+ * Lists the tools in the text of an element, because agents often don't look for tools on their own.
+ * Keeps the list up to date until the signal is aborted, and hides the element while there are no tools.
+ * Text that is already in the element stays in front of the list.
+ */
+export function announceTools(element: HTMLElement, options?: { signal?: AbortSignal }): void
