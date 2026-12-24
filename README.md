@@ -184,6 +184,30 @@ await registerTool({
 controller.abort()
 ```
 
+### Try it with an agent
+
+An agent only uses the tools if it knows WebMCP and looks for them. Others use the page like a visitor, by reading and clicking.
+
+[Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) lets agents like Claude Code find and call the tools.
+Add it with this configuration:
+
+```json
+{
+  "mcpServers": {
+    "chrome": {
+      "command": "npx",
+      "args": [
+        "chrome-devtools-mcp@latest",
+        "--categoryExperimentalWebmcp",
+        "--chromeArg=--enable-features=WebMCP"
+      ]
+    }
+  }
+}
+```
+
+Then ask the agent to open your page and to look for WebMCP tools first.
+
 ### Before you offer a tool
 
 - **Check the input in `execute`.** The browser doesn't compare it with `inputSchema`.

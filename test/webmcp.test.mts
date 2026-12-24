@@ -13,6 +13,15 @@ const tool: Tool = {
   execute: ({ text }) => `found ${text}`
 }
 
+// the names from the current draft and the ones before
+const allHints = {
+  consequentialHint: false,
+  effectHint: `none`,
+  outputTrustHint: `untrusted`,
+  readOnlyHint: true,
+  untrustedContentHint: true
+}
+
 // stands in for the browser and keeps what was registered
 const fakeApi = () => ({ registerTool: mock.fn<(...args: any[]) => Promise<void>>(async () => {}) })
 
@@ -40,7 +49,7 @@ describe(`With window.toolManager (current draft)`, () => {
 
     assert.equal(name, `search`)
     assert.deepEqual(naturalLanguageProperties, {
-      annotations: { effectHint: `none`, outputTrustHint: `untrusted` },
+      annotations: allHints,
       description: `Searches the page.`,
       inputSchema: tool.inputSchema,
       outputSchema: {},
@@ -92,7 +101,7 @@ describe(`With document.modelContext (Chrome's trial)`, () => {
     const [{ execute, ...definition }, options] = browser.document.modelContext.registerTool.mock.calls[0].arguments
 
     assert.deepEqual(definition, {
-      annotations: { consequentialHint: false, readOnlyHint: true, untrustedContentHint: true },
+      annotations: allHints,
       description: `Searches the page.`,
       inputSchema: tool.inputSchema,
       name: `search`,
