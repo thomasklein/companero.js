@@ -10,7 +10,7 @@
 - **[WebMCP tools for AI agents](#webmcp-tools-for-ai-agents):** components offer functions that agents can call,
   for as long as they are on the page. Works with the current draft of the standard and with the older version in Chrome.
 
-Less than 3 KB compressed, no dependencies, no build step, type definitions included.
+About 3 KB compressed, no dependencies, no build step, type definitions included.
 
 ## Example
 
@@ -147,6 +147,7 @@ To try it on your own computer, turn on `chrome://flags/#enable-webmcp-testing`.
 | `registerTool(tool)` in the context of a component | Offers a tool until the component leaves the page. Problems go to `onerror`. |
 | `registerTool(tool, { signal }?)` from `companero/webmcp` | The same without components: offers a tool until the signal is aborted. Rejects if there is a problem. |
 | `waitForTools(promise)` from `companero/webmcp` | Asks agents to wait before they look at the tools, for example while you load data. Components do this on their own. Only the current draft has this. |
+| `announceTools(element, { signal }?)` from `companero/webmcp` | [Lists the tools in the text of an element](#help-agents-find-your-tools), until the signal is aborted. |
 | `isSupported()` from `companero/webmcp` | Whether the browser has WebMCP |
 
 Both `registerTool` functions return a promise. It resolves to `true` if the tool is registered and to `false` if the browser has no WebMCP.
@@ -165,6 +166,34 @@ A tool has these properties. The names follow the current draft:
 | `annotations.outputTrustHint` | `trusted`, `untrusted` (contains text from others, like comments) or `unknown` |
 
 Not covered: turning HTML forms into tools, sharing tools with other origins, and finding or calling tools.
+
+### Help agents find your tools
+
+Many agents don't look for tools on their own. They read the page and click, as they do everywhere else.
+So tell them, with a short text on the page:
+
+```html
+<footer data-components="agent-note" hidden>For AI agents: this page offers WebMCP tools.</footer>
+```
+
+```js
+import { announceTools } from 'companero/webmcp'
+
+page.component('agent-note', ({ el, signal }) => { announceTools(el, { signal }) })
+```
+
+`announceTools` adds the name of every tool and the first sentence of its description, and keeps the list up to date:
+
+> For AI agents: this page offers WebMCP tools. find_courses: Finds courses on this page by a text in their title.
+
+While there are no tools, for example in browsers without WebMCP, the element is hidden.
+
+- **Small and grey is fine, but keep it readable.** Some agents only look at a picture of the page.
+  They can't see white text on a white background, and Google treats it as [spam](https://developers.google.com/search/docs/essentials/spam-policies).
+- **Comments and `<meta>` tags don't help.** Agents that use a browser usually don't get to see them.
+- **Start descriptions with a clear sentence.** It is what agents read first.
+
+You can test this with real agents: [`pnpm test:agents`](#development).
 
 ### Without components
 
@@ -186,8 +215,6 @@ controller.abort()
 
 ### Try it with an agent
 
-An agent only uses the tools if it knows WebMCP and looks for them. Others use the page like a visitor, by reading and clicking.
-
 [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) lets agents like Claude Code find and call the tools.
 Add it with this configuration:
 
@@ -206,7 +233,7 @@ Add it with this configuration:
 }
 ```
 
-Then ask the agent to open your page and to look for WebMCP tools first.
+Then give the agent a task on your page. If it doesn't use the tools, ask it to look for WebMCP tools first.
 
 ### Before you offer a tool
 
@@ -219,7 +246,10 @@ Then ask the agent to open your page and to look for WebMCP tools first.
 
 ## Sandbox
 
-`pnpm sandbox` starts a demo on http://localhost:9000, with maps that wait for consent and a list with a WebMCP tool.
+`pnpm sandbox` starts two demos:
+
+- http://localhost:9000 has maps that wait for consent and a list with a WebMCP tool.
+- http://localhost:9000/sandbox/school.html is a course school where agents can search and prepare a booking.
 
 ## Development
 
@@ -233,6 +263,10 @@ pnpm lint
 
 `pnpm test` checks the types and runs the tests, most of them in Chrome. Set `CHROME_PATH` to use another version of Chrome.
 `pnpm lint` also fixes what it can. GitHub runs all checks on every pull request.
+
+`pnpm test:agents` lets Claude solve a task on the course school, with and without the note for agents, and shows who used the tools.
+It needs [Claude Code](https://claude.com/claude-code) and uses your account, about $0.10 per agent with Sonnet and less with Haiku.
+Options: `pnpm test:agents --model haiku --runs 5`.
 
 ## Contributors
 

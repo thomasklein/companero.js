@@ -1,6 +1,6 @@
 {
   "name": "companero",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Components for server-rendered pages, with tools for AI agents through WebMCP",
   "keywords": [
     "components",
@@ -42,7 +42,8 @@
   "scripts": {
     "lint": "eslint . --fix",
     "sandbox": "node sandbox/serve.mts",
-    "test": "tsc && node --test --test-timeout=60000 \"test/*.test.mts\""
+    "test": "tsc && node --test --test-timeout=60000 \"test/*.test.mts\"",
+    "test:agents": "node test/agents.mts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
