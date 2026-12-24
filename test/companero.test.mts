@@ -206,6 +206,12 @@ describe(`WebMCP tools`, () => {
     root.append(element); await tick(); calls.push(await tools())
   `, [[`test_double`], { result: 8 }, [], [`test_double`]]))
 
+  test(`tell agents that they only read`, () => expectCalls(`
+    c.component('a', ({ registerTool }) => { registerTool(${tool}) }); c.start(root); await tick()
+    const { annotations } = (await list()).find(({ name }) => name === 'test_double')
+    calls.push(annotations.readOnlyHint || annotations.effectHint === 'none')
+  `, [true]))
+
   test(`move on when their component is replaced`, () => expectCalls(`
     c.component('a', ({ registerTool }) => { registerTool(${tool}) }); c.start(root); await tick()
     root.innerHTML = '<p data-components="a"></p>'; await tick(); calls.push(await tools())
