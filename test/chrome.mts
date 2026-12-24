@@ -59,6 +59,8 @@ export async function openPage(path: string) {
     `--remote-debugging-port=0`,
     `--user-data-dir=${profile}`,
     `--no-first-run`,
+    // on a Mac, a new version of Chrome otherwise waits for access to the keychain
+    `--use-mock-keychain`,
     // both versions of WebMCP, browsers ignore names they don't know
     `--enable-features=WebMCP,WebMCPv2`,
     `about:blank`

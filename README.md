@@ -1,4 +1,4 @@
-<img src="logo.png" alt="Compañero Logo" width="700"/>
+<img src="https://raw.githubusercontent.com/thomasklein/companero.js/main/logo.png" alt="Compañero Logo" width="700"/>
 
 [![CI](https://github.com/thomasklein/companero.js/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thomasklein/companero.js/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/companero)](https://www.npmjs.com/package/companero)
@@ -46,7 +46,7 @@ The tools only appear in browsers with [WebMCP](#webmcp-tools-for-ai-agents).
       execute({ text }) {
         const titles = [...el.querySelectorAll('li')].map((item) => item.textContent)
 
-        return titles.filter((title) => title.includes(String(text)))
+        return titles.filter((title) => title.toLowerCase().includes(String(text).toLowerCase()))
       }
     })
   })
@@ -57,18 +57,24 @@ The tools only appear in browsers with [WebMCP](#webmcp-tools-for-ai-agents).
 
 ## Install
 
-Load it from a CDN like above, or install it and import it from `companero`:
+Load it from a CDN like above, or install it with `npm install companero`. There are two ES modules:
 
-```
-npm install companero
-```
+| | npm | CDN |
+| --- | --- | --- |
+| Components | `companero` | `https://cdn.jsdelivr.net/npm/companero@1/lib/companero.js` |
+| [Functions for tools](#what-you-can-use) | `companero/webmcp` | `https://cdn.jsdelivr.net/npm/companero@1/lib/webmcp.js` |
 
-It is an ES module for all current browsers.
+If you use both, load them from the same place. The names for npm need a bundler or an import map.
+`@1` always loads the latest version 1. To decide about updates yourself, write the full version number.
+
+It works in all browsers since March 2022: Chrome and Edge 98, Firefox 97, Safari 15.4 and newer.
+Load your own script without `async`, otherwise components can start before all of their HTML has arrived.
 
 ## Components
 
 A component is a function. It runs once for every element that has its name in `data-components`,
 no matter when or how the element gets into the page.
+If the element is removed and added again later, the function runs again. Moving it within the page doesn't restart it.
 
 ```html
 <div data-components="map" data-params-map='{"city": "Bern"}'></div>
@@ -88,9 +94,11 @@ The function gets an object with:
 | Property | Description |
 | --- | --- |
 | `el` | The element |
-| `params` | The JSON from the attribute `data-params-<name>`, or an empty object |
+| `params` | The JSON from the attribute `data-params-<name>`, or an empty object. Escape it like any attribute, for example `'` as `&#39;`. |
 | `signal` | An [`AbortSignal`](https://developer.mozilla.org/docs/Web/API/AbortSignal) that is aborted when the component leaves the page. Pass it to `addEventListener` or `fetch` and they are cleaned up for you. |
 | `registerTool(tool)` | Offers a [WebMCP tool](#webmcp-tools-for-ai-agents) while the component is on the page |
+
+In TypeScript, you can describe the parameters: `page.component<{ city: string }>('map', …)`.
 
 ## Phases
 
@@ -111,23 +119,27 @@ page.run('consent', undefined, { keep: true })
 ```
 
 Only `unmount` has a fixed meaning: it runs on its own after the component has left the page.
+Undo there what the signal can't clean up, for example HTML that the component has added.
 
-The function of a component and its phases may be asynchronous. They run one after the other,
-so a phase waits until the component is ready.
+The function of a component and its phases may be asynchronous. They run one after the other:
+a phase waits until the component is ready, and `unmount` waits until a running phase has finished.
+
+- After an `await`, check `signal.aborted` before you go on. The component may have left the page in the meantime.
+- Don't `await` something that may never happen, like a click. And don't `await page.run()` in there, because it would wait for itself.
 
 ## Methods
 
 `createCompanero({ onerror }?)` returns an object with these methods.
-`onerror` gets all errors from components. Without it, they are reported like uncaught errors.
+`onerror` gets all errors from components, their phases and their tools. Without it, they are reported like uncaught errors.
 An error in one component doesn't stop the others.
 
 | Method | Description |
 | --- | --- |
 | `component(name, function)` | Defines a component |
-| `start(element?)` | Starts all components in the page or in one element, and follows every change from then on |
+| `start(element?)` | Starts all components in the page or in one element. From then on, it follows added and removed elements and changes of `data-components`. A second call replaces the first. |
 | `stop()` | Stops all components |
 | `run(phase, detail?, { keep }?)` | Runs a phase in all components that have it and hands them `detail`. With `keep: true`, components that appear later get it as well. |
-| `forget(phase)` | Components that appear from now on don't get a kept phase anymore, for example when consent is withdrawn |
+| `forget(phase)` | Components that appear from now on don't get a kept phase anymore, for example when consent is withdrawn. For components that already had it, run a phase of your own, like `withdraw`. |
 
 ## WebMCP tools for AI agents
 
@@ -140,24 +152,28 @@ If the standard changes again, the plan is to adapt `compañero`, so that your t
 
 | Version | Where | State |
 | --- | --- | --- |
-| `window.toolManager` | Current draft, in test builds of Chrome 162 | Supported, tested with Chrome 162 |
-| `document.modelContext` | [Trial in Chrome](https://developer.chrome.com/docs/ai/webmcp), planned to end with version 166 | Supported, tested with Chrome 159 |
-| None | All other browsers | Nothing happens, your page works as before |
+| `window.toolManager` | Current draft, in test builds of Chrome 161 and 162 | Supported, tested with both |
+| `document.modelContext` | [Trial in Chrome](https://developer.chrome.com/docs/ai/webmcp), planned to end with version 166 | Supported, tested with Chrome 159 and 160 |
+| None | All other browsers | Nothing happens, your page works as before. Tested with Firefox 162 and Safari's engine, WebKit 27.2. |
 
-During the trial, your site needs a token from Chrome.
+During the trial, your site needs a [token from Chrome](https://developer.chrome.com/blog/ai-webmcp-origin-trial).
+Edge has [its own trial](https://developer.microsoft.com/en-us/microsoft-edge/origin-trials/trials/0b76fe60-b266-458e-a285-04e375c0c31a).
 To try it on your own computer, turn on `chrome://flags/#enable-webmcp-testing`.
+
+Only a few AI apps can use the tools so far. This [list](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md) shows which ones.
 
 ### What you can use
 
 | Function | Description |
 | --- | --- |
 | `registerTool(tool)` in the context of a component | Offers a tool until the component leaves the page. Problems go to `onerror`. |
-| `registerTool(tool, { signal }?)` from `companero/webmcp` | The same without components: offers a tool until the signal is aborted. Rejects if there is a problem. |
-| `waitForTools(promise)` from `companero/webmcp` | Asks agents to wait before they look at the tools, for example while you load data. Components do this on their own. Only the current draft has this. |
+| `registerTool(tool, { signal, onerror }?)` from `companero/webmcp` | The same without components: offers a tool until the signal is aborted. Rejects if there is a problem. `onerror` gets errors from `execute`. |
+| `waitForTools(promise)` from `companero/webmcp` | Asks agents to wait before they look at the tools, for example while you load data. Components do this on their own. Chrome has this from version 160. |
 | `announceTools(element, { signal }?)` from `companero/webmcp` | [Lists the tools in the text of an element](#help-agents-find-your-tools), until the signal is aborted. |
 | `isSupported()` from `companero/webmcp` | Whether the browser has WebMCP |
 
 Both `registerTool` functions return a promise. It resolves to `true` if the tool is registered and to `false` if the browser has no WebMCP.
+In components, it is also `false` if there was a problem.
 
 A tool has these properties. The names follow the current draft:
 
@@ -165,12 +181,13 @@ A tool has these properties. The names follow the current draft:
 | --- | --- |
 | `name` | Unique on the page, with letters, digits, `_`, `-` and `.` |
 | `description` | Tells the agent what the tool does and when to use it |
-| `execute(input, { signal })` | Does the work and returns a value that can be turned into JSON |
+| `execute(input, { signal })` | Does the work and returns a value that can be turned into JSON, or a promise of it. The signal is aborted when the agent cancels, so you can pass it to `fetch`. |
 | `inputSchema` | Optional [JSON Schema](https://json-schema.org) of the input |
 | `outputSchema` | Optional JSON Schema of the result |
 | `title` | Optional name for people |
 | `annotations.effectHint` | `none` (only reads), `modifies`, `consequential` (serious or hard to undo) or `unknown` |
 | `annotations.outputTrustHint` | `trusted`, `untrusted` (contains text from others, like comments) or `unknown` |
+| `annotations.audienceHint` | `user`, `developer` (for debugging and testing) or `unknown` |
 
 Not covered: turning HTML forms into tools, sharing tools with other origins, and finding or calling tools.
 
@@ -202,7 +219,8 @@ import { announceTools } from 'companero/webmcp'
 page.component('agent-note', ({ el, signal }) => { announceTools(el, { signal }) })
 ```
 
-`announceTools` adds the name of every tool and the first sentence of its description, and keeps the list up to date:
+`announceTools` adds the name of every tool that is registered with `compañero` and the first sentence of its description.
+It keeps the list up to date:
 
 > For AI agents: this page offers WebMCP tools. find_courses: Finds courses on this page by a text in their title.
 
@@ -258,7 +276,7 @@ Then give the agent a task on your page. If it doesn't use the tools, ask it to 
 ### Before you offer a tool
 
 - **Check the input in `execute`.** The browser doesn't compare it with `inputSchema`.
-- **Return problems as a result.** When `execute` throws, the agent may only learn that the tool failed, but not why.
+- **Return problems as a result,** like `{ problem: 'There is no course C999.' }`. When `execute` throws, the agent may only learn that the tool failed, but not why.
 - **Start with tools that only read.** An agent acts with the login of the visitor, and hints like `consequential` don't stop it.
   Let people do the last step when it comes to paying, sending or deleting.
 - **Offer one tool for a list, not one for each item.** A second tool with the same name is rejected.

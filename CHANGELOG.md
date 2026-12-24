@@ -1,5 +1,20 @@
 # Change Log
 
+## 1.2.0 - 2026-12-24
+
+- Fixed: the library didn't load at all in Safari before 16.4, for example on older iPhones.
+- Fixed: `start(element)` didn't notice when the element itself was removed from the page or added later. Its components and tools stayed.
+- Fixed: TypeScript rejected `execute(input, { signal })` as described in the README. Tools now also get a signal in Chrome before 153.
+- Fixed: errors in tools didn't reach `onerror`.
+- Fixed: an error thrown by `onerror` stopped the component, so that it didn't clean up anymore.
+- Fixed: hints with older names, like `readOnlyHint: true` in the documentation of Chrome, were turned off.
+- Fixed: an element with the id `toolManager` was mistaken for WebMCP.
+- Fixed: `announceTools()` listed the tools twice when saved HTML was restored, for example with Turbo or htmx, and cut descriptions at abbreviations like "e.g.".
+- Fixed: SVG elements didn't get their parameters if the component has capital letters in its name.
+- New: `annotations.audienceHint` from the current draft.
+- The package has 11 KB instead of 256 KB, because the logo isn't part of it anymore.
+- README: the example ignores upper and lower case, both CDN addresses, supported browsers, what to watch out for with `await`, and how to make a page work for every agent.
+
 ## 1.1.0 - 2026-12-24
 
 - New: `announceTools()` in `companero/webmcp` lists the tools in the text of an element, because many agents don't look for tools on their own.
