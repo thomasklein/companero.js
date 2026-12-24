@@ -9,13 +9,15 @@ const tool: Tool = {
   title: `Search`,
   description: `Searches the page.`,
   inputSchema: { type: `object`, properties: { text: { type: `string` } } },
-  annotations: { effectHint: `none`, outputTrustHint: `untrusted` },
+  annotations: { audienceHint: `developer`, effectHint: `none`, outputTrustHint: `untrusted` },
   execute: ({ text }) => `found ${text}`
 }
 
 // the names from the current draft and the ones before
 const allHints = {
+  audienceHint: `developer`,
   consequentialHint: false,
+  debugging: true,
   effectHint: `none`,
   outputTrustHint: `untrusted`,
   readOnlyHint: true,
@@ -35,6 +37,13 @@ describe(`Without WebMCP`, () => {
     assert.equal(isSupported(), false)
     assert.equal(await registerTool(tool), false)
     waitForTools(Promise.resolve())
+  })
+
+  test(`an element with the id 'toolManager' is not mistaken for it`, async () => {
+    browser.toolManager = { tagName: `DIV` }
+
+    assert.equal(isSupported(), false)
+    assert.equal(await registerTool(tool), false)
   })
 })
 
@@ -127,6 +136,50 @@ describe(`In both versions`, () => {
       await registerTool({ name: `quiet`, description: `Returns nothing.`, execute() {} })
 
       assert.equal(await api.registerTool.mock.calls[0].arguments[0].execute({}), null)
+    })
+
+    test(`${version}: a tool always gets a signal, also in browsers that don't pass one yet`, async () => {
+      const api = fakeApi()
+      const { signal } = new AbortController()
+
+      installApi(api)
+      await registerTool({ ...tool, execute: (input, options) => options.signal })
+
+      const { execute } = api.registerTool.mock.calls[0].arguments[0]
+
+      assert.equal(await execute({}, { signal }), signal)
+      assert.ok(await execute({}) instanceof AbortSignal)
+      assert.ok(await execute({}, {}) instanceof AbortSignal)
+    })
+
+    test(`${version}: errors of a tool go to the agent and to onerror, unless the agent has cancelled`, async () => {
+      const api = fakeApi()
+      const controller = new AbortController()
+      const error = new Error(`broken`)
+      const onerror = mock.fn()
+
+      installApi(api)
+      await registerTool({ ...tool, execute() { throw error } }, { onerror })
+
+      const { execute } = api.registerTool.mock.calls[0].arguments[0]
+
+      await assert.rejects(execute({}, controller), error)
+      controller.abort()
+      await assert.rejects(execute({}, controller), error)
+
+      assert.deepEqual(onerror.mock.calls.map((call) => call.arguments), [[error]])
+    })
+
+    test(`${version}: hints with the older names are kept`, async () => {
+      const api = fakeApi()
+
+      installApi(api)
+      // tools from the documentation of Chrome or ChatGPT have these names
+      await registerTool({ ...tool, annotations: { readOnlyHint: true } as Tool[`annotations`] })
+
+      const [{ annotations, naturalLanguageProperties }] = api.registerTool.mock.calls[0].arguments
+
+      assert.equal((annotations ?? naturalLanguageProperties.annotations).readOnlyHint, true)
     })
 
     test(`${version}: a rejected tool is named in the error`, async () => {

@@ -90,6 +90,11 @@ describe(`Components`, () => {
     c.start(root)
   `, [{ city: `Bern` }, {}]))
 
+  test(`get their parameters in SVG as well`, () => expectCalls(`
+    root.innerHTML = '<svg data-components="lineChart" data-params-lineChart=\\'{"city": "Bern"}\\'></svg>'
+    c.component('lineChart', ({ params }) => { calls.push(params) }); c.start(root)
+  `, [{ city: `Bern` }]))
+
   test(`are only looked up by their own names`, () => expectCalls(`
     root.innerHTML = '<p data-components="toString constructor a"></p>'; c.component('a', recorder); c.start(root)
   `, [`mount`]))
@@ -103,6 +108,11 @@ describe(`Components`, () => {
     c.component('a', recorder); c.start(root.firstElementChild); await tick(); c.start(root.lastElementChild); await tick()
     root.firstElementChild.append(root.querySelector('p').cloneNode())
   `, [`mount`, `unmount`]))
+
+  test(`stop and start with the element that was started`, () => expectCalls(`
+    c.component('a', recorder); root.remove(); c.start(root); await tick(); calls.push('added')
+    document.body.append(root); await tick(); calls.push('removed'); root.remove()
+  `, [`added`, `mount`, `removed`, `unmount`]))
 })
 
 describe(`Phases`, () => {
@@ -184,6 +194,18 @@ describe(`Errors`, () => {
     c.component('a', () => { throw new DOMException('other reason', 'AbortError') }); c.start(root)
   `, [], [`other reason`]))
 
+  test(`in onerror don't stop the component`, () => expectCalls(`
+    const reported = []
+    const listener = (event) => { event.preventDefault(); reported.push(event.error.message) }
+    const strict = createCompanero({ onerror(error) { throw error } })
+
+    window.addEventListener('error', listener)
+    strict.component('a', () => ({ ...recorder(), fail() { throw new Error('broken') } }))
+    strict.start(root); await strict.run('fail'); await strict.run('ping'); strict.stop(); await tick()
+    window.removeEventListener('error', listener)
+    calls.push(reported)
+  `, [`mount`, `ping`, `unmount`, [`broken`]]))
+
   test(`in the parameters are reported once`, () => expectCalls(`
     root.innerHTML = '<p data-components="a" data-params-a="{x"></p>'
     c.component('a', recorder); c.start(root); await tick(); root.append('text')
@@ -216,6 +238,13 @@ describe(`WebMCP tools`, () => {
     c.component('a', ({ registerTool }) => { registerTool(${tool}) }); c.start(root); await tick()
     root.innerHTML = '<p data-components="a"></p>'; await tick(); calls.push(await tools())
   `, [[`test_double`]]))
+
+  test(`report their errors to onerror as well as to the agent`, () => expectCalls(`
+    c.component('a', ({ registerTool }) => {
+      registerTool({ name: 'test_broken', description: 'Fails.', execute() { throw new Error('broken') } })
+    })
+    c.start(root); await tick(); await call('test_broken', {}).catch(() => { calls.push('agent knows') })
+  `, [`agent knows`], [`broken`]))
 
   test(`disappear when their component fails`, () => expectCalls(`
     c.component('a', async ({ registerTool }) => {
@@ -255,10 +284,26 @@ describe(`WebMCP tools`, () => {
     c.stop(); await tick(); calls.push(note(), root.querySelector('.note').innerHTML)
   `, [[false, [`Hello agents.`, `test_double: Doubles a number.`]], [`Hello agents.`], [true, [`Hello agents.`]], `Hello <b>agents</b>.`]))
 
+  test(`are listed once when saved HTML is restored`, () => expectCalls(`
+    const { announceTools } = await import('/lib/webmcp.js')
+
+    root.innerHTML = '<p data-components="note" hidden></p><p data-components="a"></p>'
+    c.component('a', ({ registerTool }) => {
+      registerTool({ name: 'test_shop', description: 'Finds shoes, e.g. boots. Returns prices.', execute() {} })
+    })
+    c.component('note', ({ el, signal }) => { announceTools(el, { signal }) }); c.start(root); await tick()
+    // Turbo and htmx do this when people go back
+    const saved = root.innerHTML
+
+    root.innerHTML = ''; await tick(); root.innerHTML = saved; await tick()
+    calls.push(root.textContent.replace(/filter_courses: .+?[.] /, ''))
+  `, [`For AI agents: this page offers WebMCP tools. test_shop: Finds shoes, e.g. boots.`]))
+
   test(`make agents wait until a slow component is ready`, () => expectCalls(`
     const original = Object.getOwnPropertyDescriptor(window, 'toolManager')
 
     Object.defineProperty(window, 'toolManager', { configurable: true, value: {
+      async registerTool() {},
       waitForToolsUntil(promise) { calls.push('wait'); promise.then(() => { calls.push('go on') }) }
     } })
     c.component('a', async () => { await tick(30); return recorder() }); c.start(root); await tick(60)
@@ -325,13 +370,13 @@ describe(`README`, () => {
 
       const tools = source?.tools ?? await context.getTools()
       const tool = tools.find(({ name }) => name === 'find_courses')
-      const input = { text: 'cooking' }
+      const input = { text: 'POTTERY' }
       const result = tool.execute ? await tool.execute(input) : JSON.parse(await context.executeTool(tool, input))
 
       frame.remove()
 
       return result
-    `), [`Italian cooking`])
+    `), [`Pottery for beginners`])
     assert.deepEqual(page.errors, [])
   })
 })

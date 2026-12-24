@@ -15,22 +15,31 @@ export interface Tool {
     effectHint?: 'unknown' | 'none' | 'modifies' | 'consequential'
     /** `untrusted`: the result can contain text from others, for example comments. */
     outputTrustHint?: 'unknown' | 'trusted' | 'untrusted'
+    /** `developer`: for debugging and testing, not for visitors. */
+    audienceHint?: 'unknown' | 'user' | 'developer'
   }
-  /** Gets the input from the agent and returns a value that can be turned into JSON. */
-  execute(input: any, options?: { signal?: AbortSignal }): unknown
+  /**
+   * Gets the input from the agent and returns a value that can be turned into JSON, or a promise of it.
+   * The signal is aborted when the agent cancels the call.
+   */
+  execute(input: any, options: { signal: AbortSignal }): unknown
 }
 
 /** Whether this browser offers WebMCP, in the current or the older version. */
 export function isSupported(): boolean
 
-/** Asks AI agents to wait for the promise before they look at the tools. Does nothing in the older version. */
+/** Asks AI agents to wait for the promise before they look at the tools. Does nothing in Chrome before version 160. */
 export function waitForTools(promise: Promise<unknown>): void
 
 /**
  * Offers a tool to AI agents until the signal is aborted.
  * Resolves to `false` if the browser doesn't support WebMCP or the signal is already aborted.
  */
-export function registerTool(tool: Tool, options?: { signal?: AbortSignal }): Promise<boolean>
+export function registerTool(tool: Tool, options?: {
+  /** Gets the errors from `execute`. By default, they are reported like uncaught errors. */
+  onerror?: (error: unknown) => void
+  signal?: AbortSignal
+}): Promise<boolean>
 
 /**
  * Lists the tools in the text of an element, because agents often don't look for tools on their own.
