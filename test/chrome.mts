@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import type { Readable } from 'node:stream'
 
 const root = join(import.meta.dirname, `..`)
-const chromePath = process.env.CHROME_PATH ?? [
+export const chromePath = process.env.CHROME_PATH ?? [
   `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`,
   `/usr/bin/google-chrome`,
   `/usr/bin/chromium`
@@ -40,15 +40,20 @@ function stop(child: ChildProcess) {
   })
 }
 
+export async function startServer() {
+  const server = spawn(process.execPath, [`sandbox/serve.mts`], {
+    cwd: root, env: { ...process.env, PORT: `${20000 + process.pid % 10000}` }, stdio: [`ignore`, `pipe`, `inherit`]
+  })
+
+  return { origin: await waitFor(server.stdout, /http:\/\/localhost:\d+/), stop: () => stop(server) }
+}
+
 export async function openPage(path: string) {
   if (!chromePath) {
     throw new Error(`Chrome was not found, set CHROME_PATH.`)
   }
 
   const profile = mkdtempSync(join(tmpdir(), `companero-`))
-  const server = spawn(process.execPath, [`sandbox/serve.mts`], {
-    cwd: root, env: { ...process.env, PORT: `${20000 + process.pid % 10000}` }, stdio: [`ignore`, `pipe`, `inherit`]
-  })
   const chrome = spawn(chromePath, [
     `--headless=new`,
     `--remote-debugging-port=0`,
@@ -58,10 +63,7 @@ export async function openPage(path: string) {
     `--enable-features=WebMCP,WebMCPv2`,
     `about:blank`
   ], { stdio: [`ignore`, `ignore`, `pipe`] })
-  const [origin, debuggerUrl] = await Promise.all([
-    waitFor(server.stdout, /http:\/\/localhost:\d+/),
-    waitFor(chrome.stderr, /ws:\/\/\S+/)
-  ])
+  const [server, debuggerUrl] = await Promise.all([startServer(), waitFor(chrome.stderr, /ws:\/\/\S+/)])
   const targets = await (await fetch(`http://${new URL(debuggerUrl).host}/json`)).json() as any[]
   const socket = new WebSocket(targets.find(({ type }) => type === `page`).webSocketDebuggerUrl)
   const pending = new Map<number, (message: any) => void>()
@@ -96,7 +98,7 @@ export async function openPage(path: string) {
 
   const loaded = new Promise<void>((resolve) => { onload = resolve })
 
-  await send(`Page.navigate`, { url: origin + path })
+  await send(`Page.navigate`, { url: server.origin + path })
   await loaded
 
   return {
@@ -118,7 +120,7 @@ export async function openPage(path: string) {
 
     async close() {
       socket.close()
-      await Promise.all([stop(server), stop(chrome)])
+      await Promise.all([server.stop(), stop(chrome)])
       rmSync(profile, { force: true, maxRetries: 5, recursive: true })
     }
   }
