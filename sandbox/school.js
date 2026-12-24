@@ -3,17 +3,12 @@ import { createCompanero } from '../lib/companero.js'
 import { announceTools } from '../lib/webmcp.js'
 
 const days = [`Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`]
-const titles = [
-  `Pottery for beginners`, `Italian cooking`, `Pottery glazing`, `Night photography`,
-  `Bread baking`, `Pottery wheel basics`, `Watercolour`, `Sewing`
-]
-const courses = Array.from({ length: 40 }, (_, i) => ({
-  number: `C${101 + i}`,
-  title: titles[i % 8],
-  day: days[(i * 3) % 5],
-  priceChf: 60 + (i * 37) % 90,
-  freePlaces: (i * 5) % 7
-}))
+const courses = [...document.querySelectorAll(`tbody tr`)].map((row) => {
+  const [number, title, day, price, places] = [...row.cells].map((cell) => cell.textContent)
+
+  // '5 free' and 'CHF 60', because some agents get the cells without the table around them
+  return { number, title, day, priceChf: Number(price.replace(`CHF `, ``)), freePlaces: parseInt(places, 10) }
+})
 const findByTitle = (text) => courses.filter(({ title }) => title.toLowerCase().includes(text.toLowerCase()))
 const companero = createCompanero()
 
@@ -22,14 +17,14 @@ companero.component(`courses`, ({ el, registerTool, signal }) => {
   let start = 0
 
   function show() {
-    el.querySelector(`ul`).replaceChildren(...found.slice(start, start + 5).map((course) => {
-      const $item = document.createElement(`li`)
+    const visible = found.slice(start, start + 5).map(({ number }) => number)
 
-      $item.textContent = `${course.number} ${course.title}, ${course.day}, CHF ${course.priceChf}, ${course.freePlaces} free places`
-
-      return $item
-    }))
-    el.querySelector(`output`).textContent = `${start + 1} to ${Math.min(start + 5, found.length)} of ${found.length}`
+    for (const row of el.querySelectorAll(`tbody tr`)) {
+      row.hidden = !visible.includes(row.cells[0].textContent)
+    }
+    el.querySelector(`output`).textContent = found.length
+      ? `${start + 1} to ${start + visible.length} of ${found.length}`
+      : `No courses found`
   }
 
   el.addEventListener(`submit`, (event) => {
@@ -46,6 +41,8 @@ companero.component(`courses`, ({ el, registerTool, signal }) => {
       show()
     }
   }, { signal })
+  // search and paging only work with this script
+  el.querySelectorAll(`form, p`).forEach((controls) => { controls.hidden = false })
   show()
 
   registerTool({
